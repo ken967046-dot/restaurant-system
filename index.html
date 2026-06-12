@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>路易奇集團｜品牌總監指揮中心</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0E0E10;
+    --bg-secondary: #161618;
+    --bg-tertiary: #1F1F22;
+    --bg-elevated: #2A2A2E;
+    --text-primary: #F5F1E8;
+    --text-secondary: #A8A29A;
+    --text-tertiary: #6B665F;
+    --accent: #C9A84C;
+    --accent-dim: #8C7332;
+    --accent-bright: #E0BC5C;
+    --border: rgba(245, 241, 232, 0.08);
+    --border-strong: rgba(245, 241, 232, 0.16);
+    --danger: #C45A4D;
+    --success: #6B9A7A;
+    --warning: #D4A05A;
+    --info: #5A8FC4;
+    --serif: 'Noto Serif TC', 'Cormorant Garamond', serif;
+    --display: 'Cormorant Garamond', 'Noto Serif TC', serif;
+    --sans: 'Noto Sans TC', 'Inter', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea { font-family: inherit; }
+
+  .app { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 264px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    padding: 32px 20px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .main { flex: 1; padding: 40px 56px; max-width: calc(100vw - 264px); }
+  .brand-logo {
+    font-family: var(--display);
+    font-size: 25px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    margin-bottom: 2px;
+    font-style: italic;
+  }
+  .brand-sub {
+    font-family: var(--serif);
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    margin-bottom: 36px;
+  }
+  .nav-section-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    margin: 24px 0 8px 12px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 14px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .nav-item:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+  .nav-item.active { background: var(--bg-tertiary); color: var(--accent-bright); }
+  .nav-item .badge {
+    margin-left: auto;
+    background: var(--danger);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 10px;
+  }
+
+  .page-title {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .page-sub { color: var(--text-secondary); font-size: 13px; margin-bottom: 32px; }
+
+  .card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  .kpi {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .kpi-label { font-size: 11px; color: var(--text-tertiary); letter-spacing: 0.08em; }
+  .kpi-value { font-family: var(--serif); font-size: 26px; font-weight: 600; color: var(--text-primary); }
+  .kpi-trend { font-size: 11px; }
+  .trend-up { color: var(--success); }
+  .trend-down { color: var(--danger); }
+
+  .btn {
+    background: var(--accent);
+    color: #16140C;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: var(--accent-bright); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-strong);
+  }
+  .btn-ghost:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+  .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  .btn-danger:hover { background: rgba(196,90,77,0.12); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+  }
+  .brand-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+
+  .progress-track { background: var(--bg-elevated); border-radius: 6px; height: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-dim), var(--accent-bright)); border-radius: 6px; transition: width 0.3s; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    color: var(--text-tertiary);
+    font-weight: 400;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:hover td { background: rgba(245,241,232,0.02); }
+
+  input[type="text"], input[type="date"], input[type="number"], input[type="month"], select, textarea {
+    width: 100%;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    color: var(--text-primary);
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-dim); }
+  label.field-label { display: block; font-size: 11px; color: var(--text-tertiary); letter-spacing: 0.08em; margin: 12px 0 5px; }
+  textarea { resize: vertical; min-height: 70px; }
+
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.65);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 24px;
+  }
+  .modal {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 28px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+  .modal h3 { font-family: var(--serif); font-size: 19px; margin-bottom: 8px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+
+  .checklist-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .checklist-item:hover { background: var(--bg-tertiary); }
+  .checklist-item.done { color: var(--text-tertiary); text-decoration: line-through; }
+  .checklist-item input { width: auto; accent-color: var(--accent); }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-head { font-size: 11px; color: var(--text-tertiary); text-align: center; padding: 4px; letter-spacing: 0.1em; }
+  .cal-cell {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    min-height: 86px;
+    padding: 6px;
+    font-size: 11px;
+  }
+  .cal-cell.other { opacity: 0.35; }
+  .cal-cell.today { border-color: var(--accent-dim); }
+  .cal-date { color: var(--text-tertiary); margin-bottom: 4px; }
+  .cal-event {
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-bottom: 3px;
+    font-size: 10px;
+    color: #0E0E10;
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .score-pills { display: flex; gap: 6px; }
+  .score-pill {
+    width: 34px; height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+  .score-pill.sel { background: var(--accent); color: #16140C; border-color: var(--accent); font-weight: 600; }
+
+  .empty { color: var(--text-tertiary); font-size: 13px; text-align: center; padding: 28px 0; }
+  .muted { color: var(--text-tertiary); font-size: 12px; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .mb8 { margin-bottom: 8px; } .mb16 { margin-bottom: 16px; } .mt16 { margin-top: 16px; }
+
+  .status-chip { font-size: 11px; padding: 2px 10px; border-radius: 10px; font-weight: 500; }
+  .st-todo { background: rgba(212,160,90,0.16); color: var(--warning); }
+  .st-doing { background: rgba(90,143,196,0.16); color: var(--info); }
+  .st-done { background: rgba(107,154,122,0.16); color: var(--success); }
+  .st-hold { background: rgba(196,90,77,0.16); color: var(--danger); }
+
+  @media print {
+    .sidebar, .no-print { display: none !important; }
+    .main { max-width: 100%; padding: 0; }
+    body, .card { background: #fff; color: #111; }
+    .card { border-color: #ccc; }
+    .page-title, .card-title, .kpi-value { color: #111; }
+  }
+  @media (max-width: 980px) {
+    .app { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; display: flex; flex-wrap: wrap; gap: 4px; padding: 16px; }
+    .sidebar .brand-logo, .sidebar .brand-sub, .sidebar .nav-section-label { width: 100%; margin-bottom: 4px; }
+    .nav-item { width: auto; }
+    .main { max-width: 100%; padding: 20px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand-logo">Luiggi Group</div>
+    <div class="brand-sub">品牌總監指揮中心</div>
+    <div class="nav-section-label">每日工作</div>
+    <button class="nav-item" data-page="dashboard" onclick="navigate('dashboard')">◆ 集團總覽</button>
+    <button class="nav-item" data-page="tasks" onclick="navigate('tasks')">☑ 任務中心<span class="badge" id="task-badge" style="display:none"></span></button>
+    <button class="nav-item" data-page="calendar" onclick="navigate('calendar')">▦ 行銷日曆</button>
+    <div class="nav-section-label">品牌經營</div>
+    <button class="nav-item" data-page="brands" onclick="navigate('brands')">❖ 品牌管理</button>
+    <button class="nav-item" data-page="conversion" onclick="navigate('conversion')">⚡ 轉換專案</button>
+    <button class="nav-item" data-page="audit" onclick="navigate('audit')">✓ 巡店稽核</button>
+    <div class="nav-section-label">產出</div>
+    <button class="nav-item" data-page="report" onclick="navigate('report')">▤ 週報產生器</button>
+    <button class="nav-item" data-page="settings" onclick="navigate('settings')">⚙ 資料與設定</button>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   路易奇集團 品牌總監指揮中心
+   單一檔案、免後端，資料儲存於瀏覽器 localStorage。
+   ============================================================ */
+
+const STORE_KEY = 'luiggi_bd_v1';
+
+/* ---------- 預設資料（首次開啟時載入，之後皆可自行編修） ---------- */
+function defaultState() {
+  return {
+    brands: [
+      {
+        id: 'masamune', name: '燒肉政宗', color: '#C9A84C', model: '個人燒肉',
+        positioning: '一人一爐的精緻燒肉體驗，主打高品質肉品與儀式感服務。',
+        audience: '25–45 歲上班族、獨食族、小資犒賞客群',
+        priceBand: '客單價 NT$800–1,500',
+        tone: '質感、職人、儀式感',
+        active: true,
+        stores: [{ name: '政宗 一號店', note: '' }]
+      },
+      {
+        id: 'denryoku', name: '電力公司', color: '#5A8FC4', model: '單點',
+        positioning: '【轉換中】全數門市將轉換為火力會社，本品牌逐步退場。',
+        audience: '—',
+        priceBand: '—',
+        tone: '—',
+        active: false,
+        stores: [{ name: '電力 一號店', note: '轉換中' }, { name: '電力 二號店', note: '轉換中' }]
+      },
+      {
+        id: 'karyoku', name: '火力會社', color: '#C45A4D', model: '吃到飽',
+        positioning: '高火力、高滿足的燒肉吃到飽，強調肉品自助天堂與暢快體驗。',
+        audience: '18–35 歲聚餐族、學生、家庭聚會',
+        priceBand: '吃到飽方案 NT$699 / 899 / 1,099',
+        tone: '熱血、豪邁、高能量',
+        active: true,
+        stores: [{ name: '火力 一號店', note: '' }]
+      },
+      {
+        id: 'rizz', name: 'Rizz', color: '#D478A8', model: '親子／下午茶／派對遊樂園',
+        positioning: '親子友善的複合式遊樂餐飲空間，下午茶與派對包場一站滿足。',
+        audience: '親子家庭、媽媽社群、生日派對與企業家庭日',
+        priceBand: '入場＋餐飲，客單價 NT$400–800',
+        tone: '繽紛、童趣、安心',
+        active: true,
+        stores: [{ name: 'Rizz 旗艦店', note: '' }]
+      }
+    ],
+    kpis: {
+      masamune: { revenue: '', revYoY: '', nps: '', social: '' },
+      denryoku: { revenue: '', revYoY: '', nps: '', social: '' },
+      karyoku:  { revenue: '', revYoY: '', nps: '', social: '' },
+      rizz:     { revenue: '', revYoY: '', nps: '', social: '' }
+    },
+    /* 電力公司 → 火力會社 轉換專案 */
+    conversion: {
+      title: '電力公司 → 火力會社 全面轉換',
+      stores: [] // { id, name, targetDate, items: [{text, done}], note }
+    },
+    campaigns: [], // { id, brandId, title, start, end, status, channel, note }
+    tasks: [],     // { id, title, brandId, assignee, due, priority, status, note }
+    audits: [],    // { id, brandId, store, date, scores: {...}, note, total }
+    auditCriteria: ['品牌識別（招牌／制服／視覺物料）', '環境清潔與氛圍', '服務流程與話術', '餐點品質與出餐穩定', '行銷活動執行度'],
+    convTemplate: [
+      '商圈與營收影響評估',
+      '租約／裝修工程盤點',
+      '招牌與門面更換',
+      '吃到飽菜單與定價導入',
+      'POS／會員系統切換',
+      '廚房動線與設備調整',
+      '員工教育訓練（火力會社 SOP）',
+      'Google 商家＋外送平台資訊更新',
+      '社群與媒體轉換公告',
+      '重新開幕活動',
+      '轉換後 30 天營運體檢'
+    ]
+  };
+}
+
+let S = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { console.warn('讀取資料失敗，使用預設值', e); }
+  return defaultState();
+}
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+
+/* ---------- 共用工具 ---------- */
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const brandById = id => S.brands.find(b => b.id === id);
+const brandChip = id => {
+  const b = brandById(id);
+  return b ? `<span class="brand-dot" style="background:${b.color}"></span>${esc(b.name)}` : '<span class="muted">集團</span>';
+};
+const fmtDate = d => d ? d.replace(/-/g, '/') : '—';
+
+const STATUS_LABEL = { todo: '待辦', doing: '進行中', done: '完成', hold: '暫停' };
+const statusChip = st => `<span class="status-chip st-${st}">${STATUS_LABEL[st] || st}</span>`;
+
+function brandOptions(selected, withGroup) {
+  let html = withGroup ? `<option value="" ${!selected ? 'selected' : ''}>集團（跨品牌）</option>` : '';
+  S.brands.forEach(b => {
+    html += `<option value="${b.id}" ${selected === b.id ? 'selected' : ''}>${esc(b.name)}</option>`;
+  });
+  return html;
+}
+
+/* ---------- Modal ---------- */
+function openModal(html) {
+  closeModal();
+  const ov = document.createElement('div');
+  ov.className = 'modal-overlay';
+  ov.id = 'modal-overlay';
+  ov.innerHTML = `<div class="modal">${html}</div>`;
+  ov.addEventListener('click', e => { if (e.target === ov) closeModal(); });
+  document.body.appendChild(ov);
+}
+function closeModal() { document.getElementById('modal-overlay')?.remove(); }
+
+/* ---------- 導覽 ---------- */
+let currentPage = 'dashboard';
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+  render();
+}
+
+function render() {
+  const main = document.getElementById('main');
+  const pages = {
+    dashboard: renderDashboard,
+    brands: renderBrands,
+    conversion: renderConversion,
+    calendar: renderCalendar,
+    audit: renderAudit,
+    tasks: renderTasks,
+    report: renderReport,
+    settings: renderSettings
+  };
+  main.innerHTML = (pages[currentPage] || renderDashboard)();
+  if (currentPage === 'audit') syncAuditStores();
+  updateTaskBadge();
+}
+
+function updateTaskBadge() {
+  const overdue = S.tasks.filter(t => t.status !== 'done' && t.due && t.due < todayStr()).length;
+  const badge = document.getElementById('task-badge');
+  if (badge) {
+    badge.style.display = overdue ? '' : 'none';
+    badge.textContent = overdue;
+  }
+}
+
+/* ============================================================
+   1. 集團總覽
+   ============================================================ */
+function convStoreProgress(st) {
+  if (!st.items.length) return 0;
+  return Math.round(st.items.filter(i => i.done).length / st.items.length * 100);
+}
+function convOverallProgress() {
+  const stores = S.conversion.stores;
+  if (!stores.length) return 0;
+  return Math.round(stores.reduce((a, s) => a + convStoreProgress(s), 0) / stores.length);
+}
+
+function renderDashboard() {
+  const overdue = S.tasks.filter(t => t.status !== 'done' && t.due && t.due < todayStr());
+  const open = S.tasks.filter(t => t.status !== 'done');
+  const now = todayStr();
+  const liveCampaigns = S.campaigns.filter(c => c.start <= now && (c.end || c.start) >= now);
+  const upcoming = S.campaigns.filter(c => c.start > now).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 5);
+  const conv = convOverallProgress();
+
+  const brandCards = S.brands.map(b => {
+    const k = S.kpis[b.id] || {};
+    const isConverting = b.id === 'denryoku';
+    return `
+    <div class="kpi" style="border-left: 3px solid ${b.color}">
+      <div class="flex-between">
+        <div class="kpi-label">${esc(b.name)}<span class="muted">｜${esc(b.model)}</span></div>
+        ${isConverting ? '<span class="status-chip st-hold">轉換中</span>' : (b.active ? '' : '<span class="status-chip st-hold">停用</span>')}
+      </div>
+      <div class="kpi-value">${k.revenue ? esc(k.revenue) : '<span class="muted" style="font-size:14px">尚未填入月營收</span>'}</div>
+      <div class="kpi-trend">
+        ${k.revYoY ? `<span class="${String(k.revYoY).trim().startsWith('-') ? 'trend-down' : 'trend-up'}">YoY ${esc(k.revYoY)}</span>` : ''}
+        ${k.nps ? `　<span class="muted">NPS ${esc(k.nps)}</span>` : ''}
+        ${k.social ? `　<span class="muted">社群 ${esc(k.social)}</span>` : ''}
+      </div>
+      <button class="btn-ghost btn-sm mt16" style="border:none;padding-left:0" onclick="openKpiEditor('${b.id}')">編輯數據 →</button>
+    </div>`;
+  }).join('');
+
+  return `
+    <h1 class="page-title">集團總覽</h1>
+    <p class="page-sub">${new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })}｜路易奇集團品牌健康一覽</p>
+    <div class="grid-4 mb16">${brandCards}</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">⚡ 電力公司 → 火力會社 轉換進度
+          <button class="btn-ghost btn-sm" onclick="navigate('conversion')">進入專案 →</button>
+        </div>
+        <div class="flex-between mb8">
+          <span class="muted">整體完成度</span>
+          <span style="font-family:var(--serif);font-size:22px;color:var(--accent-bright)">${conv}%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${conv}%"></div></div>
+        <div class="mt16">
+          ${S.conversion.stores.length ? S.conversion.stores.map(st => `
+            <div class="flex-between" style="padding:6px 0;border-bottom:1px solid var(--border);font-size:13px">
+              <span>${esc(st.name)}</span>
+              <span class="muted">目標 ${fmtDate(st.targetDate)}｜${convStoreProgress(st)}%</span>
+            </div>`).join('') : '<div class="empty">尚未建立轉換門市，點「進入專案」開始。</div>'}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">☑ 待辦焦點
+          <button class="btn-ghost btn-sm" onclick="navigate('tasks')">任務中心 →</button>
+        </div>
+        ${overdue.length ? `<div class="mb8" style="color:var(--danger);font-size:13px">▲ ${overdue.length} 項任務已逾期</div>` : ''}
+        ${open.slice(0, 6).map(t => `
+          <div class="flex-between" style="padding:6px 0;border-bottom:1px solid var(--border);font-size:13px">
+            <span>${t.due && t.due < now ? '🔴 ' : ''}${esc(t.title)}</span>
+            <span class="muted">${brandChip(t.brandId)}｜${fmtDate(t.due)}</span>
+          </div>`).join('') || '<div class="empty">目前沒有未完成任務 🎉</div>'}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">▦ 行銷活動動態
+        <button class="btn-ghost btn-sm" onclick="navigate('calendar')">行銷日曆 →</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="muted mb8">進行中（${liveCampaigns.length}）</div>
+          ${liveCampaigns.map(c => `<div style="font-size:13px;padding:4px 0">${brandChip(c.brandId)}｜${esc(c.title)} <span class="muted">至 ${fmtDate(c.end || c.start)}</span></div>`).join('') || '<div class="muted">無進行中活動</div>'}
+        </div>
+        <div>
+          <div class="muted mb8">即將開跑</div>
+          ${upcoming.map(c => `<div style="font-size:13px;padding:4px 0">${brandChip(c.brandId)}｜${esc(c.title)} <span class="muted">${fmtDate(c.start)} 起</span></div>`).join('') || '<div class="muted">尚無排程</div>'}
+        </div>
+      </div>
+    </div>`;
+}
+
+function openKpiEditor(brandId) {
+  const b = brandById(brandId);
+  const k = S.kpis[brandId] || (S.kpis[brandId] = { revenue: '', revYoY: '', nps: '', social: '' });
+  openModal(`
+    <h3>${esc(b.name)}｜本月數據</h3>
+    <p class="muted">手動鍵入或貼上 POS／社群後台數字，儀表板即時更新。</p>
+    <label class="field-label">月營收（例：NT$3,250,000）</label>
+    <input type="text" id="kpi-revenue" value="${esc(k.revenue)}">
+    <label class="field-label">營收年增率 YoY（例：+12% 或 -5%）</label>
+    <input type="text" id="kpi-yoy" value="${esc(k.revYoY)}">
+    <label class="field-label">NPS／顧客滿意度</label>
+    <input type="text" id="kpi-nps" value="${esc(k.nps)}">
+    <label class="field-label">社群指標（例：IG 追蹤 +320）</label>
+    <input type="text" id="kpi-social" value="${esc(k.social)}">
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">取消</button>
+      <button class="btn" onclick="saveKpi('${brandId}')">儲存</button>
+    </div>`);
+}
+function saveKpi(brandId) {
+  const k = S.kpis[brandId];
+  k.revenue = document.getElementById('kpi-revenue').value.trim();
+  k.revYoY = document.getElementById('kpi-yoy').value.trim();
+  k.nps = document.getElementById('kpi-nps').value.trim();
+  k.social = document.getElementById('kpi-social').value.trim();
+  save(); closeModal(); render();
+}
+
+/* ============================================================
+   2. 品牌管理
+   ============================================================ */
+function renderBrands() {
+  return `
+    <h1 class="page-title">品牌管理</h1>
+    <p class="page-sub">集團品牌定位檔案——對內訓練、對外提案的單一事實來源。</p>
+    ${S.brands.map(b => `
+      <div class="card" style="border-left:3px solid ${b.color}">
+        <div class="card-title">
+          <span><span class="brand-dot" style="background:${b.color}"></span>${esc(b.name)}<span class="muted">　${esc(b.model)}</span>
+            ${b.id === 'denryoku' ? '<span class="status-chip st-hold" style="margin-left:8px">轉換中 → 火力會社</span>' : ''}
+          </span>
+          <button class="btn-ghost btn-sm" onclick="openBrandEditor('${b.id}')">編輯</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="muted">品牌定位</div>
+            <div style="font-size:13px">${esc(b.positioning)}</div>
+            <div class="muted mt16">目標客群</div>
+            <div style="font-size:13px">${esc(b.audience)}</div>
+          </div>
+          <div>
+            <div class="muted">價格帶</div>
+            <div style="font-size:13px">${esc(b.priceBand)}</div>
+            <div class="muted mt16">品牌語調</div>
+            <div style="font-size:13px">${esc(b.tone)}</div>
+          </div>
+        </div>
+        <div class="mt16">
+          <div class="muted mb8">門市（${b.stores.length}）</div>
+          ${b.stores.map((s, i) => `
+            <span class="tag" style="margin:0 6px 6px 0">${esc(s.name)}${s.note ? `・${esc(s.note)}` : ''}
+              <a style="cursor:pointer;color:var(--danger)" onclick="removeStore('${b.id}',${i})">✕</a>
+            </span>`).join('')}
+          <button class="btn-ghost btn-sm" onclick="addStore('${b.id}')">＋門市</button>
+        </div>
+      </div>`).join('')}`;
+}
+
+function openBrandEditor(id) {
+  const b = brandById(id);
+  openModal(`
+    <h3>編輯品牌｜${esc(b.name)}</h3>
+    <label class="field-label">品牌定位</label>
+    <textarea id="b-pos">${esc(b.positioning)}</textarea>
+    <label class="field-label">目標客群</label>
+    <input type="text" id="b-aud" value="${esc(b.audience)}">
+    <label class="field-label">價格帶</label>
+    <input type="text" id="b-price" value="${esc(b.priceBand)}">
+    <label class="field-label">品牌語調</label>
+    <input type="text" id="b-tone" value="${esc(b.tone)}">
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">取消</button>
+      <button class="btn" onclick="saveBrand('${id}')">儲存</button>
+    </div>`);
+}
+function saveBrand(id) {
+  const b = brandById(id);
+  b.positioning = document.getElementById('b-pos').value.trim();
+  b.audience = document.getElementById('b-aud').value.trim();
+  b.priceBand = document.getElementById('b-price').value.trim();
+  b.tone = document.getElementById('b-tone').value.trim();
+  save(); closeModal(); render();
+}
+function addStore(brandId) {
+  const name = prompt('門市名稱？');
+  if (!name) return;
+  brandById(brandId).stores.push({ name: name.trim(), note: '' });
+  save(); render();
+}
+function removeStore(brandId, idx) {
+  const b = brandById(brandId);
+  if (!confirm(`移除門市「${b.stores[idx].name}」？`)) return;
+  b.stores.splice(idx, 1);
+  save(); render();
+}
+
+/* ============================================================
+   3. 轉換專案（電力公司 → 火力會社）
+   ============================================================ */
+function renderConversion() {
+  const conv = S.conversion;
+  const overall = convOverallProgress();
+  return `
+    <h1 class="page-title">⚡ ${esc(conv.title)}</h1>
+    <p class="page-sub">每間門市套用標準轉換清單（11 個關卡），勾選即自動計算進度——讓你一眼掌握哪間店卡在哪。</p>
+    <div class="card">
+      <div class="flex-between mb8">
+        <span class="muted">專案整體完成度（${conv.stores.length} 間門市）</span>
+        <span style="font-family:var(--serif);font-size:26px;color:var(--accent-bright)">${overall}%</span>
+      </div>
+      <div class="progress-track" style="height:12px"><div class="progress-fill" style="width:${overall}%"></div></div>
+      <div class="mt16 no-print">
+        <button class="btn" onclick="addConvStore()">＋ 加入轉換門市</button>
+        <button class="btn-ghost" onclick="editConvTemplate()">編輯標準清單範本</button>
+      </div>
+    </div>
+    ${conv.stores.map((st, si) => {
+      const p = convStoreProgress(st);
+      return `
+      <div class="card">
+        <div class="card-title">
+          <span>${esc(st.name)} <span class="muted">目標完成日 ${fmtDate(st.targetDate)}</span></span>
+          <span>
+            <span style="font-family:var(--serif);font-size:18px;color:${p === 100 ? 'var(--success)' : 'var(--accent-bright)'}">${p}%</span>
+            <button class="btn-danger btn-sm" style="margin-left:12px" onclick="removeConvStore(${si})">移除</button>
+          </span>
+        </div>
+        <div class="progress-track mb16"><div class="progress-fill" style="width:${p}%"></div></div>
+        ${st.items.map((it, ii) => `
+          <label class="checklist-item ${it.done ? 'done' : ''}">
+            <input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleConvItem(${si},${ii})">
+            <span style="flex:1">${esc(it.text)}</span>
+          </label>`).join('')}
+        <label class="field-label">門市備註（卡關原因、廠商窗口…）</label>
+        <textarea onchange="setConvNote(${si}, this.value)">${esc(st.note || '')}</textarea>
+      </div>`;
+    }).join('') || '<div class="card"><div class="empty">尚未加入門市。點「＋加入轉換門市」，會自動帶入 11 項標準轉換清單。</div></div>'}`;
+}
+
+function addConvStore() {
+  const denryoku = brandById('denryoku');
+  const existing = new Set(S.conversion.stores.map(s => s.name));
+  const candidates = denryoku ? denryoku.stores.map(s => s.name).filter(n => !existing.has(n)) : [];
+  const name = prompt('門市名稱？' + (candidates.length ? `（電力公司現有：${candidates.join('、')}）` : ''), candidates[0] || '');
+  if (!name) return;
+  S.conversion.stores.push({
+    id: uid(),
+    name: name.trim(),
+    targetDate: '',
+    note: '',
+    items: S.convTemplate.map(t => ({ text: t, done: false }))
+  });
+  save(); render();
+  // 立刻讓使用者設定目標日
+  const si = S.conversion.stores.length - 1;
+  const d = prompt('目標完成日？(YYYY-MM-DD，可留空)');
+  if (d) { S.conversion.stores[si].targetDate = d.trim(); save(); render(); }
+}
+function removeConvStore(si) {
+  if (!confirm(`移除「${S.conversion.stores[si].name}」的轉換追蹤？`)) return;
+  S.conversion.stores.splice(si, 1);
+  save(); render();
+}
+function toggleConvItem(si, ii) {
+  const it = S.conversion.stores[si].items[ii];
+  it.done = !it.done;
+  save(); render();
+}
+function setConvNote(si, v) { S.conversion.stores[si].note = v; save(); }
+
+function editConvTemplate() {
+  openModal(`
+    <h3>標準轉換清單範本</h3>
+    <p class="muted">一行一項。僅影響之後新加入的門市，既有門市清單不變。</p>
+    <textarea id="conv-tpl" style="min-height:240px">${esc(S.convTemplate.join('\n'))}</textarea>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">取消</button>
+      <button class="btn" onclick="saveConvTemplate()">儲存範本</button>
+    </div>`);
+}
+function saveConvTemplate() {
+  S.convTemplate = document.getElementById('conv-tpl').value.split('\n').map(s => s.trim()).filter(Boolean);
+  save(); closeModal(); render();
+}
+
+/* ============================================================
+   4. 行銷日曆
+   ============================================================ */
+let calMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
+
+function renderCalendar() {
+  const [y, m] = calMonth.split('-').map(Number);
+  const first = new Date(y, m - 1, 1);
+  const startDow = first.getDay();
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const today = todayStr();
+
+  let cells = '';
+  ['日', '一', '二', '三', '四', '五', '六'].forEach(d => cells += `<div class="cal-head">${d}</div>`);
+  for (let i = 0; i < startDow; i++) cells += `<div class="cal-cell other"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${calMonth}-${String(d).padStart(2, '0')}`;
+    const evs = S.campaigns.filter(c => c.start <= dateStr && (c.end || c.start) >= dateStr);
+    cells += `<div class="cal-cell ${dateStr === today ? 'today' : ''}">
+      <div class="cal-date">${d}</div>
+      ${evs.map(c => {
+        const b = brandById(c.brandId);
+        return `<div class="cal-event" style="background:${b ? b.color : 'var(--accent)'}" onclick="openCampaignEditor('${c.id}')">${esc(c.title)}</div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  const list = [...S.campaigns].sort((a, b) => b.start.localeCompare(a.start));
+  return `
+    <h1 class="page-title">行銷日曆</h1>
+    <p class="page-sub">四品牌活動排在同一張日曆上——檔期衝突、空窗期一眼看穿。</p>
+    <div class="card">
+      <div class="flex-between mb16 no-print">
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn-ghost btn-sm" onclick="shiftMonth(-1)">←</button>
+          <span style="font-family:var(--serif);font-size:18px">${y} 年 ${m} 月</span>
+          <button class="btn-ghost btn-sm" onclick="shiftMonth(1)">→</button>
+        </div>
+        <button class="btn" onclick="openCampaignEditor()">＋ 新增活動</button>
+      </div>
+      <div class="cal-grid">${cells}</div>
+      <div class="mt16" style="display:flex;gap:14px;flex-wrap:wrap">
+        ${S.brands.map(b => `<span class="muted" style="font-size:11px"><span class="brand-dot" style="background:${b.color}"></span>${esc(b.name)}</span>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">活動清單（${list.length}）</div>
+      ${list.length ? `<table>
+        <tr><th>品牌</th><th>活動</th><th>檔期</th><th>渠道</th><th>狀態</th><th></th></tr>
+        ${list.map(c => `<tr>
+          <td>${brandChip(c.brandId)}</td>
+          <td>${esc(c.title)}</td>
+          <td class="muted">${fmtDate(c.start)} – ${fmtDate(c.end || c.start)}</td>
+          <td class="muted">${esc(c.channel || '—')}</td>
+          <td>${statusChip(c.status)}</td>
+          <td><button class="btn-ghost btn-sm" onclick="openCampaignEditor('${c.id}')">編輯</button></td>
+        </tr>`).join('')}
+      </table>` : '<div class="empty">尚無活動，點「＋新增活動」開始排檔期。</div>'}
+    </div>`;
+}
+function shiftMonth(delta) {
+  const [y, m] = calMonth.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  calMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  render();
+}
+function openCampaignEditor(id) {
+  const c = id ? S.campaigns.find(x => x.id === id) : null;
+  openModal(`
+    <h3>${c ? '編輯活動' : '新增行銷活動'}</h3>
+    <label class="field-label">品牌</label>
+    <select id="c-brand">${brandOptions(c?.brandId, true)}</select>
+    <label class="field-label">活動名稱</label>
+    <input type="text" id="c-title" value="${esc(c?.title || '')}" placeholder="例：火力會社 重新開幕 699 之亂">
+    <div class="grid-2">
+      <div><label class="field-label">開始日</label><input type="date" id="c-start" value="${c?.start || todayStr()}"></div>
+      <div><label class="field-label">結束日</label><input type="date" id="c-end" value="${c?.end || ''}"></div>
+    </div>
+    <label class="field-label">渠道（IG／FB／LINE／媒體／店內…）</label>
+    <input type="text" id="c-channel" value="${esc(c?.channel || '')}">
+    <label class="field-label">狀態</label>
+    <select id="c-status">
+      ${Object.entries(STATUS_LABEL).map(([k, v]) => `<option value="${k}" ${c?.status === k ? 'selected' : ''}>${v}</option>`).join('')}
+    </select>
+    <label class="field-label">備註／素材連結</label>
+    <textarea id="c-note">${esc(c?.note || '')}</textarea>
+    <div class="modal-actions">
+      ${c ? `<button class="btn-danger" onclick="deleteCampaign('${c.id}')">刪除</button>` : ''}
+      <button class="btn-ghost" onclick="closeModal()">取消</button>
+      <button class="btn" onclick="saveCampaign('${c?.id || ''}')">儲存</button>
+    </div>`);
+}
+function saveCampaign(id) {
+  const title = document.getElementById('c-title').value.trim();
+  if (!title) { alert('請填寫活動名稱'); return; }
+  const data = {
+    brandId: document.getElementById('c-brand').value,
+    title,
+    start: document.getElementById('c-start').value || todayStr(),
+    end: document.getElementById('c-end').value,
+    channel: document.getElementById('c-channel').value.trim(),
+    status: document.getElementById('c-status').value,
+    note: document.getElementById('c-note').value.trim()
+  };
+  if (id) Object.assign(S.campaigns.find(x => x.id === id), data);
+  else S.campaigns.push({ id: uid(), ...data });
+  save(); closeModal(); render();
+}
+function deleteCampaign(id) {
+  if (!confirm('刪除這個活動？')) return;
+  S.campaigns = S.campaigns.filter(x => x.id !== id);
+  save(); closeModal(); render();
+}
+
+/* ============================================================
+   5. 巡店稽核
+   ============================================================ */
+let auditDraft = null;
+
+function renderAudit() {
+  const history = [...S.audits].sort((a, b) => b.date.localeCompare(a.date));
+  return `
+    <h1 class="page-title">巡店稽核</h1>
+    <p class="page-sub">用同一把尺檢視四個品牌的現場——${S.auditCriteria.length} 項指標，各 1–5 分，當場打完當場存。</p>
+    <div class="card no-print">
+      <div class="card-title">開始新稽核
+        <button class="btn-ghost btn-sm" onclick="editAuditCriteria()">編輯指標</button>
+      </div>
+      <div class="grid-3">
+        <div><label class="field-label">品牌</label><select id="a-brand" onchange="syncAuditStores()">${brandOptions()}</select></div>
+        <div><label class="field-label">門市</label><select id="a-store"></select></div>
+        <div><label class="field-label">日期</label><input type="date" id="a-date" value="${todayStr()}"></div>
+      </div>
+      <button class="btn mt16" onclick="startAudit()">開始評分 →</button>
+    </div>
+    ${auditDraft ? renderAuditForm() : ''}
+    <div class="card">
+      <div class="card-title">稽核紀錄（${history.length}）</div>
+      ${history.length ? `<table>
+        <tr><th>日期</th><th>品牌／門市</th><th>總分</th><th>摘要</th><th></th></tr>
+        ${history.map(a => {
+          const max = (a.criteria || S.auditCriteria).length * 5;
+          const pct = Math.round(a.total / max * 100);
+          const color = pct >= 80 ? 'var(--success)' : pct >= 60 ? 'var(--warning)' : 'var(--danger)';
+          return `<tr>
+            <td class="muted">${fmtDate(a.date)}</td>
+            <td>${brandChip(a.brandId)}｜${esc(a.store)}</td>
+            <td style="color:${color};font-weight:500">${a.total}/${max}（${pct}%）</td>
+            <td class="muted">${esc((a.note || '').slice(0, 40))}</td>
+            <td><button class="btn-danger btn-sm" onclick="deleteAudit('${a.id}')">刪除</button></td>
+          </tr>`;
+        }).join('')}
+      </table>` : '<div class="empty">尚無稽核紀錄。</div>'}
+    </div>`;
+}
+
+function syncAuditStores() {
+  const brandSel = document.getElementById('a-brand');
+  const storeSel = document.getElementById('a-store');
+  if (!brandSel || !storeSel) return;
+  const b = brandById(brandSel.value);
+  storeSel.innerHTML = (b?.stores || []).map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('') || '<option value="">（此品牌無門市）</option>';
+}
+function startAudit() {
+  const brandId = document.getElementById('a-brand').value;
+  const store = document.getElementById('a-store').value;
+  const date = document.getElementById('a-date').value || todayStr();
+  if (!store) { alert('此品牌尚無門市，請先到「品牌管理」新增。'); return; }
+  auditDraft = { brandId, store, date, scores: S.auditCriteria.map(() => 0), note: '' };
+  render();
+  document.getElementById('audit-form')?.scrollIntoView({ behavior: 'smooth' });
+}
+function renderAuditForm() {
+  const d = auditDraft;
+  const b = brandById(d.brandId);
+  return `
+    <div class="card" id="audit-form" style="border-color:var(--accent-dim)">
+      <div class="card-title">評分中：${esc(b.name)}｜${esc(d.store)}<span class="muted">${fmtDate(d.date)}</span></div>
+      ${S.auditCriteria.map((c, i) => `
+        <div class="flex-between" style="padding:10px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:13px">${esc(c)}</span>
+          <div class="score-pills">
+            ${[1, 2, 3, 4, 5].map(n => `<button class="score-pill ${d.scores[i] === n ? 'sel' : ''}" onclick="setAuditScore(${i},${n})">${n}</button>`).join('')}
+          </div>
+        </div>`).join('')}
+      <label class="field-label">現場觀察與待改善事項</label>
+      <textarea id="a-note" onchange="auditDraft.note = this.value">${esc(d.note)}</textarea>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="auditDraft=null;render()">放棄</button>
+        <button class="btn" onclick="saveAudit()">儲存稽核</button>
+      </div>
+    </div>`;
+}
+function setAuditScore(i, n) {
+  auditDraft.note = document.getElementById('a-note')?.value ?? auditDraft.note;
+  auditDraft.scores[i] = n;
+  render();
+  document.getElementById('audit-form')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function saveAudit() {
+  auditDraft.note = document.getElementById('a-note')?.value ?? auditDraft.note;
+  if (auditDraft.scores.some(s => s === 0)) { alert('還有指標未評分'); return; }
+  S.audits.push({
+    id: uid(),
+    ...auditDraft,
+    criteria: [...S.auditCriteria],
+    total: auditDraft.scores.reduce((a, b) => a + b, 0)
+  });
+  auditDraft = null;
+  save(); render();
+}
+function deleteAudit(id) {
+  if (!confirm('刪除這筆稽核紀錄？')) return;
+  S.audits = S.audits.filter(a => a.id !== id);
+  save(); render();
+}
+function editAuditCriteria() {
+  openModal(`
+    <h3>稽核指標</h3>
+    <p class="muted">一行一項，各以 1–5 分評核。修改後僅影響之後的稽核。</p>
+    <textarea id="crit-tpl" style="min-height:180px">${esc(S.auditCriteria.join('\n'))}</textarea>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">取消</button>
+      <button class="btn" onclick="saveAuditCriteria()">儲存</button>
+    </div>`);
+}
+function saveAuditCriteria() {
+  S.auditCriteria = document.getElementById('crit-tpl').value.split('\n').map(s => s.trim()).filter(Boolean);
+  save(); closeModal(); render();
+}
+
+/* ============================================================
+   6. 任務中心
+   ============================================================ */
+let taskFilter = 'open';
+
+function renderTasks() {
+  const now = todayStr();
+  let list = [...S.tasks];
+  if (taskFilter === 'open') list = list.filter(t => t.status !== 'done');
+  if (taskFilter === 'overdue') list = list.filter(t => t.status !== 'done' && t.due && t.due < now);
+  if (taskFilter === 'done') list = list.filter(t => t.status === 'done');
+  list.sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+
+  const filters = [['open', '未完成'], ['overdue', '已逾期'], ['done', '已完成'], ['all', '全部']];
+  return `
+    <h1 class="page-title">任務中心</h1>
+    <p class="page-sub">把交辦事項從 LINE 群組裡撈出來——指派、追蹤、結案，一頁完成。</p>
+    <div class="card">
+      <div class="flex-between mb16 no-print">
+        <div style="display:flex;gap:8px">
+          ${filters.map(([k, v]) => `<button class="btn-ghost btn-sm" style="${taskFilter === k ? 'border-color:var(--accent);color:var(--accent-bright)' : ''}" onclick="taskFilter='${k}';render()">${v}</button>`).join('')}
+        </div>
+        <button class="btn" onclick="openTaskEditor()">＋ 新增任務</button>
+      </div>
+      ${list.length ? `<table>
+        <tr><th>任務</th><th>品牌</th><th>負責人</th><th>期限</th><th>優先</th><th>狀態</th><th></th></tr>
+        ${list.map(t => `<tr>
+          <td>${t.status !== 'done' && t.due && t.due < now ? '🔴 ' : ''}${esc(t.title)}</td>
+          <td>${brandChip(t.brandId)}</td>
+          <td class="muted">${esc(t.assignee || '—')}</td>
+          <td class="muted">${fmtDate(t.due)}</td>
+          <td>${t.priority === 'high' ? '<span style="color:var(--danger)">高</span>' : t.priority === 'low' ? '<span class="muted">低</span>' : '中'}</td>
+          <td>${statusChip(t.status)}</td>
+          <td style="white-space:nowrap">
+            ${t.status !== 'done' ? `<button class="btn-ghost btn-sm" onclick="completeTask('${t.id}')">✓ 結案</button>` : ''}
+            <button class="btn-ghost btn-sm" onclick="openTaskEditor('${t.id}')">編輯</button>
+          </td>
+        </tr>`).join('')}
+      </table>` : '<div class="empty">這個篩選條件下沒有任務。</div>'}
+    </div>`;
+}
+function openTaskEditor(id) {
+  const t = id ? S.tasks.find(x => x.id === id) : null;
+  openModal(`
+    <h3>${t ? '編輯任務' : '新增任務'}</h3>
+    <label class="field-label">任務內容</label>
+    <input type="text" id="t-title" value="${esc(t?.title || '')}" placeholder="例：確認火力一號店新菜單打樣">
+    <div class="grid-2">
+      <div><label class="field-label">品牌</label><select id="t-brand">${brandOptions(t?.brandId, true)}</select></div>
+      <div><label class="field-label">負責人</label><input type="text" id="t-assignee" value="${esc(t?.assignee || '')}"></div>
+    </div>
+    <div class="grid-2">
+      <div><label class="field-label">期限</label><input type="date" id="t-due" value="${t?.due || ''}"></div>
+      <div><label class="field-label">優先級</label>
+        <select id="t-priority">
+          <option value="high" ${t?.priority === 'high' ? 'selected' : ''}>高</option>
+          <option value="mid" ${!t || t.priority === 'mid' ? 'selected' : ''}>中</option>
+          <option value="low" ${t?.priority === 'low' ? 'selected' : ''}>低</option>
+        </select>
+      </div>
+    </div>
+    <label class="field-label">狀態</label>
+    <select id="t-status">
+      ${Object.entries(STATUS_LABEL).map(([k, v]) => `<option value="${k}" ${(t?.status || 'todo') === k ? 'selected' : ''}>${v}</option>`).join('')}
+    </select>
+    <label class="field-label">備註</label>
+    <textarea id="t-note">${esc(t?.note || '')}</textarea>
+    <div class="modal-actions">
+      ${t ? `<button class="btn-danger" onclick="deleteTask('${t.id}')">刪除</button>` : ''}
+      <button class="btn-ghost" onclick="closeModal()">取消</button>
+      <button class="btn" onclick="saveTask('${t?.id || ''}')">儲存</button>
+    </div>`);
+}
+function saveTask(id) {
+  const title = document.getElementById('t-title').value.trim();
+  if (!title) { alert('請填寫任務內容'); return; }
+  const data = {
+    title,
+    brandId: document.getElementById('t-brand').value,
+    assignee: document.getElementById('t-assignee').value.trim(),
+    due: document.getElementById('t-due').value,
+    priority: document.getElementById('t-priority').value,
+    status: document.getElementById('t-status').value,
+    note: document.getElementById('t-note').value.trim()
+  };
+  if (id) Object.assign(S.tasks.find(x => x.id === id), data);
+  else S.tasks.push({ id: uid(), ...data });
+  save(); closeModal(); render();
+}
+function completeTask(id) {
+  S.tasks.find(x => x.id === id).status = 'done';
+  save(); render();
+}
+function deleteTask(id) {
+  if (!confirm('刪除這個任務？')) return;
+  S.tasks = S.tasks.filter(x => x.id !== id);
+  save(); closeModal(); render();
+}
+
+/* ============================================================
+   7. 週報產生器
+   ============================================================ */
+function renderReport() {
+  const now = new Date();
+  const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 10);
+  const today = todayStr();
+  const doneTasks = S.tasks.filter(t => t.status === 'done');
+  const openTasks = S.tasks.filter(t => t.status !== 'done');
+  const overdue = openTasks.filter(t => t.due && t.due < today);
+  const recentAudits = S.audits.filter(a => a.date >= weekAgo);
+  const liveCampaigns = S.campaigns.filter(c => c.start <= today && (c.end || c.start) >= today);
+  const nextCampaigns = S.campaigns.filter(c => c.start > today).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 6);
+  const conv = convOverallProgress();
+
+  return `
+    <div class="no-print flex-between mb16">
+      <div>
+        <h1 class="page-title">週報產生器</h1>
+        <p class="page-sub" style="margin-bottom:0">系統自動彙整本週數據與進度——按「列印／存 PDF」即可直接送交經營層。</p>
+      </div>
+      <button class="btn" onclick="window.print()">🖨 列印／存 PDF</button>
+    </div>
+    <div class="card">
+      <div style="text-align:center;margin-bottom:24px">
+        <div style="font-family:var(--display);font-size:22px;font-style:italic;color:var(--accent)">Luiggi Group</div>
+        <div style="font-family:var(--serif);font-size:19px;font-weight:600">品牌總監週報</div>
+        <div class="muted">${fmtDate(weekAgo)} – ${fmtDate(today)}｜製表：品牌總監室</div>
+      </div>
+
+      <div class="card-title">一、品牌數據快照</div>
+      <table class="mb16">
+        <tr><th>品牌</th><th>業態</th><th>月營收</th><th>YoY</th><th>NPS</th><th>社群</th></tr>
+        ${S.brands.map(b => {
+          const k = S.kpis[b.id] || {};
+          return `<tr>
+            <td>${brandChip(b.id)}</td><td class="muted">${esc(b.model)}</td>
+            <td>${esc(k.revenue || '—')}</td><td>${esc(k.revYoY || '—')}</td>
+            <td>${esc(k.nps || '—')}</td><td>${esc(k.social || '—')}</td>
+          </tr>`;
+        }).join('')}
+      </table>
+
+      <div class="card-title">二、轉換專案：電力公司 → 火力會社</div>
+      <div class="flex-between mb8"><span>整體完成度</span><strong style="font-size:18px">${conv}%</strong></div>
+      <div class="progress-track mb16"><div class="progress-fill" style="width:${conv}%"></div></div>
+      ${S.conversion.stores.map(st => `
+        <div class="flex-between" style="font-size:13px;padding:4px 0;border-bottom:1px solid var(--border)">
+          <span>${esc(st.name)}（目標 ${fmtDate(st.targetDate)}）</span><span>${convStoreProgress(st)}%</span>
+        </div>
+        ${st.note ? `<div class="muted" style="padding:2px 0 6px">└ ${esc(st.note)}</div>` : ''}`).join('') || '<div class="muted mb16">尚未建立轉換門市。</div>'}
+
+      <div class="card-title mt16">三、行銷活動</div>
+      <div class="muted mb8">進行中：</div>
+      ${liveCampaigns.map(c => `<div style="font-size:13px">・${brandChip(c.brandId)}｜${esc(c.title)}（至 ${fmtDate(c.end || c.start)}）</div>`).join('') || '<div class="muted">無</div>'}
+      <div class="muted mb8 mt16">即將開跑：</div>
+      ${nextCampaigns.map(c => `<div style="font-size:13px">・${brandChip(c.brandId)}｜${esc(c.title)}（${fmtDate(c.start)} 起）</div>`).join('') || '<div class="muted">無</div>'}
+
+      <div class="card-title mt16">四、巡店稽核（近 7 日 ${recentAudits.length} 場）</div>
+      ${recentAudits.map(a => {
+        const max = (a.criteria || S.auditCriteria).length * 5;
+        return `<div style="font-size:13px">・${fmtDate(a.date)}｜${brandChip(a.brandId)}｜${esc(a.store)}：${a.total}/${max} 分${a.note ? `——${esc(a.note.slice(0, 60))}` : ''}</div>`;
+      }).join('') || '<div class="muted">本週無稽核紀錄。</div>'}
+
+      <div class="card-title mt16">五、任務狀態</div>
+      <div style="font-size:13px">累計完成 ${doneTasks.length} 項｜未完成 ${openTasks.length} 項｜逾期 ${overdue.length} 項</div>
+      ${overdue.length ? `<div class="muted mt16 mb8">逾期清單：</div>${overdue.map(t => `<div style="font-size:13px;color:var(--danger)">・${esc(t.title)}（${brandChip(t.brandId)}，期限 ${fmtDate(t.due)}，負責：${esc(t.assignee || '未指派')}）</div>`).join('')}` : ''}
+    </div>`;
+}
+
+/* ============================================================
+   8. 資料與設定
+   ============================================================ */
+function renderSettings() {
+  return `
+    <h1 class="page-title">資料與設定</h1>
+    <p class="page-sub">資料只存在這台裝置的瀏覽器裡。換裝置前請先匯出備份。</p>
+    <div class="card">
+      <div class="card-title">備份與還原</div>
+      <p class="muted mb16">匯出 JSON 檔可備份全部資料（品牌、轉換進度、活動、任務、稽核），也能在另一台裝置匯入接續工作。</p>
+      <button class="btn" onclick="exportData()">⬇ 匯出備份 JSON</button>
+      <button class="btn-ghost" onclick="document.getElementById('import-file').click()">⬆ 匯入備份</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(this)">
+    </div>
+    <div class="card">
+      <div class="card-title">危險區</div>
+      <p class="muted mb16">清除所有資料並回到初始狀態（無法復原，請先匯出備份）。</p>
+      <button class="btn-danger" onclick="resetAll()">清除全部資料</button>
+    </div>
+    <div class="card">
+      <div class="card-title">關於</div>
+      <p class="muted">路易奇集團品牌總監指揮中心 v1.0<br>
+      單一 HTML 檔案，免伺服器、免安裝；可部署於 GitHub Pages 或直接以瀏覽器開啟。<br>
+      管理品牌：燒肉政宗・電力公司（轉換中）・火力會社・Rizz</p>
+    </div>`;
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `luiggi-brand-director-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importData(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data.brands || !data.conversion) throw new Error('格式不符');
+      if (!confirm('匯入將覆蓋目前所有資料，確定？')) return;
+      S = data;
+      save(); render();
+      alert('匯入完成');
+    } catch (e) { alert('匯入失敗：' + e.message); }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+function resetAll() {
+  if (!confirm('確定清除全部資料？此動作無法復原。')) return;
+  if (!confirm('再次確認：所有品牌數據、轉換進度、任務與稽核紀錄都會消失。')) return;
+  S = defaultState();
+  save(); render();
+}
+
+/* ---------- 啟動 ---------- */
+navigate('dashboard');
+</script>
+</body>
+</html>
