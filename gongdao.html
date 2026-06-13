@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<!--
+==================================================================
+  公道頂讓網（GongDao）— 餐飲頂讓媒合平台 MVP 原型
+  單一 HTML 檔，內嵌 CSS + 原生 JavaScript，無框架、無建置工具、無後端。
+  狀態以 localStorage 持久化；內建示範資料與「重置示範資料」。
+------------------------------------------------------------------
+  開發路線圖（不顯示於畫面）：
+    階段一（本原型主幹）：頂讓刊登瀏覽、設備估價、中介擔保交易（履約保證）
+    階段二：加盟品牌媒合、設備媒合（新品＋二手擔保）
+    階段三：餐飲店家專屬即時人力（儲值＋刊登天數計費，吃既有店家關係）
+    上線版需另加：真實後端與資料庫、會員與身分驗證(KYC)、
+                金流／履保串接（如綠界、藍新）、爭議仲裁流程、
+                多裝置共享狀態（取代 localStorage）
+==================================================================
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>公道頂讓網 — 餐飲頂讓媒合平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   可調整常數對應的 CSS 設計變數（品牌風格）
+   ============================================================ */
+:root{
+  --bg:#0E0E0E;
+  --bg-2:#161616;
+  --bg-3:#1C1C1C;
+  --gold:#C9A84C;
+  --gold-dim:#7a6630;
+  --gold-soft:rgba(201,168,76,.14);
+  --ink:#E8E4DC;
+  --ink-2:#8A857C;
+  --line:rgba(201,168,76,.22);
+  --line-grey:rgba(232,228,220,.10);
+  --danger:#c2604e;
+  --ok:#7a9a6f;
+  --display:'Cormorant Garamond','Noto Serif TC',serif;
+  --serif:'Noto Serif TC',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--serif);font-weight:300;line-height:1.7;-webkit-font-smoothing:antialiased}
+body{padding-bottom:80px}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer;color:inherit;background:none;border:none}
+input,select,textarea{font-family:inherit;font-weight:300}
+::selection{background:var(--gold);color:#0E0E0E}
+
+/* ---------- Top bar / role switcher ---------- */
+header.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(14,14,14,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{max-width:1080px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand .logo{font-family:var(--display);font-size:30px;font-weight:600;letter-spacing:1px;color:var(--ink)}
+.brand .logo b{color:var(--gold);font-weight:600}
+.brand .tag{font-size:11px;letter-spacing:3px;color:var(--ink-2);text-transform:uppercase}
+.role-tabs{display:flex;gap:0;border:1px solid var(--line);border-radius:0}
+.role-tabs button{
+  padding:8px 14px;font-size:13px;letter-spacing:1px;color:var(--ink-2);
+  border-right:1px solid var(--line-grey);transition:.18s;white-space:nowrap;
+}
+.role-tabs button:last-child{border-right:none}
+.role-tabs button.active{background:var(--gold);color:#0E0E0E;font-weight:500}
+.role-tabs button:hover:not(.active){color:var(--gold)}
+
+/* ---------- Layout ---------- */
+main{max-width:1080px;margin:0 auto;padding:30px 20px}
+.role-banner{
+  display:flex;align-items:baseline;gap:14px;margin-bottom:6px;
+  padding-bottom:14px;border-bottom:1px solid var(--line);
+}
+.role-banner h1{font-family:var(--display);font-size:38px;font-weight:600;letter-spacing:.5px}
+.role-banner .sub{color:var(--ink-2);font-size:13px;letter-spacing:1px}
+.section-intro{color:var(--ink-2);font-size:14px;margin:18px 0 26px;max-width:640px}
+
+/* ---------- Nav within role ---------- */
+.subnav{display:flex;gap:22px;margin:24px 0 8px;flex-wrap:wrap;border-bottom:1px solid var(--line-grey)}
+.subnav button{
+  padding:10px 2px 14px;font-size:14px;letter-spacing:1px;color:var(--ink-2);
+  border-bottom:2px solid transparent;margin-bottom:-1px;transition:.18s;
+}
+.subnav button.active{color:var(--gold);border-bottom-color:var(--gold)}
+.subnav button:hover:not(.active){color:var(--ink)}
+
+/* ---------- Headings ---------- */
+h2.h{font-family:var(--display);font-size:27px;font-weight:600;margin:34px 0 4px;letter-spacing:.5px}
+h2.h .en{font-size:12px;color:var(--ink-2);letter-spacing:3px;text-transform:uppercase;display:block;font-family:var(--serif)}
+.hr-gold{height:1px;background:var(--line);margin:14px 0 24px;border:none}
+.eyebrow{font-size:11px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+
+/* ---------- Listing list (magazine) ---------- */
+.filters{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;
+  padding:20px;border:1px solid var(--line-grey);margin-bottom:8px;background:var(--bg-2);
+}
+.field label{display:block;font-size:11px;letter-spacing:2px;color:var(--ink-2);text-transform:uppercase;margin-bottom:6px}
+.field select,.field input{
+  width:100%;background:var(--bg);border:1px solid var(--line-grey);color:var(--ink);
+  padding:9px 10px;font-size:14px;
+}
+.field select:focus,.field input:focus{outline:none;border-color:var(--gold)}
+.filter-actions{display:flex;align-items:flex-end;gap:10px}
+
+.result-count{color:var(--ink-2);font-size:13px;letter-spacing:1px;margin:18px 0 10px}
+
+.listing{
+  display:flex;gap:0;border-top:1px solid var(--line-grey);padding:24px 4px;
+  cursor:pointer;transition:.2s;flex-wrap:wrap;
+}
+.listing:hover{background:var(--bg-2)}
+.listing:last-child{border-bottom:1px solid var(--line-grey)}
+.listing .lead{flex:0 0 90px}
+.listing .lead .price{font-family:var(--display);font-size:30px;color:var(--gold);font-weight:600;line-height:1.1}
+.listing .lead .price small{font-size:12px;color:var(--ink-2);display:block;letter-spacing:1px}
+.listing .body{flex:1 1 280px;padding:0 18px}
+.listing .body h3{font-family:var(--display);font-size:24px;font-weight:600;margin-bottom:4px}
+.listing .meta{color:var(--ink-2);font-size:13px;letter-spacing:.5px}
+.listing .meta span{margin-right:14px}
+.listing .tags{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+
+.badge{font-size:11px;letter-spacing:1.5px;padding:3px 9px;border:1px solid var(--line-grey);color:var(--ink-2)}
+.badge.verified{border-color:var(--gold);color:var(--gold)}
+.badge.verifying{border-color:var(--ink-2);color:var(--ink-2)}
+.badge.type{border-color:var(--line-grey);color:var(--ink)}
+
+/* ---------- Detail ---------- */
+.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:6px}
+.detail-head h2{font-family:var(--display);font-size:34px;font-weight:600}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line-grey);border:1px solid var(--line-grey);margin:22px 0}
+.dg-cell{background:var(--bg);padding:16px}
+.dg-cell .k{font-size:11px;letter-spacing:2px;color:var(--ink-2);text-transform:uppercase}
+.dg-cell .v{font-family:var(--display);font-size:24px;color:var(--ink);font-weight:600;margin-top:4px}
+.dg-cell .v.gold{color:var(--gold)}
+
+/* equipment table */
+table.eq{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:14px}
+table.eq th,table.eq td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line-grey)}
+table.eq th{font-size:11px;letter-spacing:2px;color:var(--ink-2);text-transform:uppercase;font-weight:400}
+table.eq td.num{text-align:right;font-variant-numeric:tabular-nums}
+.flag-over{color:var(--danger);font-size:12px;letter-spacing:1px;white-space:nowrap}
+.flag-ok{color:var(--ok);font-size:12px;letter-spacing:1px}
+
+/* ---------- Trust firewall block ---------- */
+.firewall{
+  margin:30px 0;border:1px dashed var(--gold-dim);background:linear-gradient(180deg,rgba(201,168,76,.05),transparent);
+  padding:4px;
+}
+.firewall-inner{padding:20px 22px}
+.partner-flag{
+  display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:3px;
+  color:var(--gold);text-transform:uppercase;border:1px solid var(--gold);padding:4px 10px;margin-bottom:8px;
+}
+.firewall .disclaimer{font-size:12px;color:var(--ink-2);margin-top:14px;border-top:1px solid var(--line-grey);padding-top:12px}
+.partner-card{display:flex;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-grey);flex-wrap:wrap}
+.partner-card:last-of-type{border-bottom:none}
+.partner-card h4{font-family:var(--display);font-size:21px;font-weight:600}
+.partner-card .pm{color:var(--ink-2);font-size:13px}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-block;border:1px solid var(--gold);color:var(--gold);padding:11px 22px;
+  font-size:14px;letter-spacing:2px;transition:.18s;background:none;text-align:center;
+}
+.btn:hover{background:var(--gold);color:#0E0E0E}
+.btn.solid{background:var(--gold);color:#0E0E0E}
+.btn.solid:hover{background:var(--gold);filter:brightness(1.12)}
+.btn.ghost{border-color:var(--line-grey);color:var(--ink-2)}
+.btn.ghost:hover{border-color:var(--ink);color:var(--ink);background:none}
+.btn.sm{padding:7px 14px;font-size:12px;letter-spacing:1px}
+.btn.danger{border-color:var(--danger);color:var(--danger)}
+.btn.danger:hover{background:var(--danger);color:#0E0E0E}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+
+/* ---------- Escrow timeline ---------- */
+.timeline{display:flex;flex-wrap:wrap;gap:0;margin:24px 0}
+.tl-step{flex:1 1 0;min-width:120px;padding:14px 12px;border-top:2px solid var(--line-grey);position:relative}
+.tl-step.done{border-top-color:var(--gold)}
+.tl-step.current{border-top-color:var(--gold)}
+.tl-step .dot{width:10px;height:10px;border-radius:50%;background:var(--bg-3);border:1px solid var(--line-grey);position:absolute;top:-6px;left:12px}
+.tl-step.done .dot{background:var(--gold);border-color:var(--gold)}
+.tl-step.current .dot{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft)}
+.tl-step .n{font-size:11px;letter-spacing:2px;color:var(--ink-2)}
+.tl-step .lbl{font-size:14px;margin-top:4px;color:var(--ink-2)}
+.tl-step.done .lbl,.tl-step.current .lbl{color:var(--ink)}
+.tl-step.current .lbl{color:var(--gold)}
+
+/* ---------- Fee breakdown ---------- */
+.fee-table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}
+.fee-table td{padding:12px 4px;border-bottom:1px solid var(--line-grey)}
+.fee-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.fee-table tr.total td{border-bottom:none;border-top:1px solid var(--gold);color:var(--gold);font-family:var(--display);font-size:20px;font-weight:600}
+.fee-note{font-size:12px;color:var(--ink-2);margin-top:4px}
+
+/* ---------- Generic cards/rows ---------- */
+.rowcard{border:1px solid var(--line-grey);padding:20px;margin-bottom:14px;background:var(--bg-2)}
+.rowcard.acc{border-left:2px solid var(--gold)}
+.rowcard h3{font-family:var(--display);font-size:22px;font-weight:600;margin-bottom:4px}
+.rowcard .sub{color:var(--ink-2);font-size:13px}
+.split{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+
+/* ---------- Dashboard stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--line-grey);border:1px solid var(--line);margin:8px 0 26px}
+.stat{background:var(--bg);padding:24px 20px}
+.stat .phase{font-size:10px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;border:1px solid var(--gold-dim);display:inline-block;padding:2px 7px;margin-bottom:12px}
+.stat .k{font-size:12px;letter-spacing:1px;color:var(--ink-2)}
+.stat .v{font-family:var(--display);font-size:36px;color:var(--ink);font-weight:600;line-height:1.1;margin-top:4px}
+.stat .v.gold{color:var(--gold)}
+.stat .d{font-size:12px;color:var(--ink-2);margin-top:6px}
+
+/* ---------- Forms ---------- */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin:8px 0}
+.form-grid .field.full{grid-column:1/-1}
+textarea{width:100%;background:var(--bg);border:1px solid var(--line-grey);color:var(--ink);padding:10px;font-size:14px;min-height:74px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--gold)}
+
+/* equipment input rows */
+.eq-input-row{display:grid;grid-template-columns:1.4fr 1fr auto;gap:10px;align-items:end;margin-bottom:10px}
+.eq-market-hint{font-size:12px;color:var(--ink-2);margin-top:4px}
+.eq-market-hint.over{color:var(--danger)}
+
+/* ---------- Checklist ---------- */
+.checklist{list-style:none;margin:8px 0}
+.checklist li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line-grey)}
+.checklist input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold)}
+.checklist .ck-label{font-size:14px}
+
+/* ---------- Modal ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-start;justify-content:center;z-index:100;overflow-y:auto;padding:40px 16px}
+.modal-bg.show{display:flex}
+.modal{background:var(--bg-2);border:1px solid var(--line);max-width:560px;width:100%;padding:30px}
+.modal h3{font-family:var(--display);font-size:26px;font-weight:600;margin-bottom:8px}
+.modal .close{float:right;color:var(--ink-2);font-size:22px;line-height:1}
+
+/* ---------- Toast ---------- */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(40px);
+  background:var(--bg-3);border:1px solid var(--gold);color:var(--ink);padding:14px 24px;
+  font-size:14px;letter-spacing:1px;opacity:0;transition:.3s;z-index:200;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- Footer / reset ---------- */
+.foot{max-width:1080px;margin:50px auto 0;padding:24px 20px;border-top:1px solid var(--line-grey);
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;color:var(--ink-2);font-size:12px;letter-spacing:1px}
+
+.empty{padding:50px 0;text-align:center;color:var(--ink-2);font-size:14px;letter-spacing:1px}
+.back-link{color:var(--ink-2);font-size:13px;letter-spacing:1px;cursor:pointer;display:inline-block;margin-bottom:18px}
+.back-link:hover{color:var(--gold)}
+.pill{display:inline-block;font-size:11px;letter-spacing:1.5px;border:1px solid var(--line-grey);color:var(--ink-2);padding:2px 8px}
+.pill.gold{border-color:var(--gold);color:var(--gold)}
+.pill.danger{border-color:var(--danger);color:var(--danger)}
+.muted{color:var(--ink-2)}
+.gold{color:var(--gold)}
+.center{text-align:center}
+
+@media(max-width:600px){
+  .role-banner h1{font-size:30px}
+  .brand .logo{font-size:24px}
+  .listing .lead{flex-basis:100%;margin-bottom:8px}
+  .timeline{flex-direction:column}
+  .tl-step{border-top:none;border-left:2px solid var(--line-grey);padding:12px 0 12px 18px}
+  .tl-step.done,.tl-step.current{border-left-color:var(--gold)}
+  .tl-step .dot{top:14px;left:-6px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="logo">公<b>道</b>頂讓網</span>
+      <span class="tag">Escrow&nbsp;·&nbsp;Verified&nbsp;·&nbsp;Neutral</span>
+    </div>
+    <nav class="role-tabs" id="roleTabs"></nav>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="foot">
+  <span>公道頂讓網 · 餐飲頂讓媒合平台原型 · 中介擔保 · 公道中立</span>
+  <button class="btn ghost sm" onclick="resetDemo()">重置示範資料</button>
+</footer>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ==================================================================
+   一、可調整常數（手續費率 / 佣金率 / 媒合費）
+   ================================================================== */
+const CONFIG = {
+  BUYER_PROTECTION_RATE : 0.03,   // 承接者「履保保護費」費率（買的是不被坑）
+  SELLER_COMMISSION_RATE: 0.02,   // 頂讓者「成交佣金」費率（賣掉才付）
+  BRAND_LEAD_FEE        : 3000,   // 加盟品牌：每筆媒合 lead 計費（NT$）
+  EQ_NEW_MATCH_FEE      : 1500,   // 新品設備：每筆媒合費（NT$）
+  EQ_USED_PROTECTION    : 0.03,   // 二手設備擔保交易：履保保護費費率（沿用模組3邏輯）
+};
+
+/* 履保交易狀態機（順序） */
+const ESCROW_STEPS = ['待買方付款','價金保管中','交割進行中','買方確認收店','放款完成'];
+const ESCROW_DESC = {
+  '待買方付款':'雙方已於平台確認金額，等待買方將價金匯入履保專戶。',
+  '價金保管中':'價金已入履保專戶，由平台中立保管，賣方尚未取得款項。',
+  '交割進行中':'設備點交、租約轉讓、現場交接進行中。',
+  '買方確認收店':'買方已現場確認收店，平台準備放款。',
+  '放款完成':'價金已放款予賣方，交易完成，手續費入帳。'
+};
+
+/* ==================================================================
+   二、內建：台灣中古餐飲設備行情參考表（至少 10 項）
+   ================================================================== */
+const EQUIP_MARKET = {
+  '製冰機'    :[18000,55000],
+  '四門冷藏'  :[22000,48000],
+  '兩門冷凍'  :[15000,32000],
+  '油炸機'    :[6000,22000],
+  '煎台'      :[8000,28000],
+  '商業爐具'  :[12000,40000],
+  '抽油煙機'  :[10000,35000],
+  '生啤機'    :[20000,60000],
+  'POS系統'   :[8000,25000],
+  '商用咖啡機':[35000,180000],
+  '洗碗機'    :[18000,50000],
+  '蒸烤箱'    :[40000,150000],
+};
+const EQUIP_TYPES = Object.keys(EQUIP_MARKET);
+const CUISINES = ['早午餐','飲料','火鍋','燒肉','小吃','咖啡','便當','日式','義式','酒吧'];
+const DISTRICTS = ['南屯區','北區','西區','北屯區','西屯區','東區','南區','中區','大里區','太平區'];
+
+/* ==================================================================
+   三、示範資料
+   ================================================================== */
+function seedData(){
+  const listings = [
+    {id:'L1',name:'巷弄手沖咖啡',cuisine:'咖啡',city:'台中市',district:'西區',ping:18,rent:38000,
+      price:680000,reason:'店主移居國外',leaseLeft:26,monthlyRev:'月均營收約 28 萬，外帶占六成',
+      verify:{store:true,equip:true,lease:true},status:'available',
+      equip:[{type:'商用咖啡機',name:'雙孔義式機',price:160000},{type:'四門冷藏',name:'臥式工作檯冰箱',price:38000},{type:'製冰機',name:'方塊冰機',price:42000},{type:'POS系統',name:'iPad POS',price:18000}]},
+    {id:'L2',name:'初醒早午餐',cuisine:'早午餐',city:'台中市',district:'北屯區',ping:32,rent:52000,
+      price:880000,reason:'轉換跑道',leaseLeft:14,monthlyRev:'月均營收約 45 萬，假日排隊',
+      verify:{store:true,equip:true,lease:true},status:'available',
+      equip:[{type:'煎台',name:'雙口煎台',price:26000},{type:'四門冷藏',name:'六門不鏽鋼冰箱',price:46000},{type:'抽油煙機',name:'水洗式',price:30000},{type:'商業爐具',name:'四口快速爐',price:36000}]},
+    {id:'L3',name:'炙燒和牛燒肉',cuisine:'燒肉',city:'台中市',district:'西屯區',ping:55,rent:120000,
+      price:2600000,reason:'集團整併',leaseLeft:40,monthlyRev:'月均營收約 160 萬',
+      verify:{store:true,equip:false,lease:true},status:'available',
+      equip:[{type:'抽油煙機',name:'無煙燒烤排煙系統',price:120000},{type:'四門冷藏',name:'生鮮冷藏×3',price:140000},{type:'製冰機',name:'大型製冰機',price:55000},{type:'蒸烤箱',name:'萬能蒸烤箱',price:150000}]},
+    {id:'L4',name:'丼丼日式食堂',cuisine:'日式',city:'台中市',district:'南屯區',ping:28,rent:46000,
+      price:720000,reason:'家庭因素',leaseLeft:8,monthlyRev:'月均營收約 38 萬',
+      verify:{store:true,equip:false,lease:false},status:'available',
+      equip:[{type:'油炸機',name:'雙槽炸物機',price:22000},{type:'煎台',name:'鐵板煎台',price:18000},{type:'四門冷藏',name:'四門冰箱',price:35000},{type:'蒸烤箱',name:'蒸飯箱',price:60000}]},
+    {id:'L5',name:'圍爐石頭火鍋',cuisine:'火鍋',city:'台中市',district:'東區',ping:42,rent:68000,
+      price:1100000,reason:'退休',leaseLeft:30,monthlyRev:'月均營收約 75 萬，老店客群穩定',
+      verify:{store:false,equip:false,lease:false},status:'available',
+      equip:[{type:'商業爐具',name:'桌邊爐具×20',price:80000},{type:'抽油煙機',name:'中央排煙',price:35000},{type:'四門冷藏',name:'走入式冷藏庫',price:120000},{type:'製冰機',name:'製冰機',price:45000}]},
+    {id:'L6',name:'珍煮丹手搖（直營釋出）',cuisine:'飲料',city:'台中市',district:'北區',ping:12,rent:42000,
+      price:480000,reason:'區域重整',leaseLeft:18,monthlyRev:'月均營收約 32 萬，學區商圈',
+      verify:{store:true,equip:true,lease:true},status:'available',
+      equip:[{type:'製冰機',name:'方塊+雪花雙機',price:50000},{type:'四門冷藏',name:'底盤工作檯',price:30000},{type:'POS系統',name:'手搖專用POS',price:22000}]},
+    {id:'L7',name:'老地方滷味小吃',cuisine:'小吃',city:'台中市',district:'南區',ping:15,rent:28000,
+      price:320000,reason:'年紀大做不動',leaseLeft:6,monthlyRev:'月均營收約 22 萬',
+      verify:{store:false,equip:false,lease:false},status:'available',
+      equip:[{type:'商業爐具',name:'雙口爐',price:18000},{type:'兩門冷凍',name:'臥式冷凍櫃',price:22000},{type:'抽油煙機',name:'抽風機',price:12000}]},
+    {id:'L8',name:'微醺餐酒館',cuisine:'酒吧',city:'台中市',district:'西區',ping:36,rent:75000,
+      price:1350000,reason:'股東拆夥',leaseLeft:34,monthlyRev:'月均營收約 88 萬，夜間客群',
+      verify:{store:true,equip:true,lease:true},status:'transferring',
+      equip:[{type:'生啤機',name:'四口生啤機',price:58000},{type:'商用咖啡機',name:'單孔義式機',price:65000},{type:'四門冷藏',name:'吧檯冷藏',price:40000},{type:'製冰機',name:'圓冰機',price:52000}]},
+  ];
+
+  const brands = [
+    {id:'B1',name:'路易莎咖啡 Louisa',type:'咖啡',pingMin:15,pingMax:40,note:'展店中，偏好捷運／辦公商圈，可承接既有咖啡店設備',leads:[]},
+    {id:'B2',name:'迷你火鍋 鍋小子',type:'火鍋',pingMin:30,pingMax:60,note:'一人鍋連鎖，鎖定社區型店面',leads:[]},
+    {id:'B3',name:'清原芋圓',type:'飲料',pingMin:8,pingMax:20,note:'小坪數高翻桌，學區與夜市優先',leads:[]},
+    {id:'B4',name:'藏壽司 直營加盟',type:'日式',pingMin:40,pingMax:80,note:'大型店面，需排煙與動線改造',leads:[]},
+    {id:'B5',name:'丹丹漢堡 中區拓點',type:'早午餐',pingMin:25,pingMax:50,note:'早午餐＋速食複合，偏好北屯／北區',leads:[]},
+  ];
+
+  const usedEquip = [
+    {id:'E1',type:'商用咖啡機',name:'La Marzocco 雙孔（9成新）',price:140000,from:'巷弄手沖咖啡',district:'西區'},
+    {id:'E2',type:'製冰機',name:'Hoshizaki 方塊冰機',price:38000,from:'微醺餐酒館',district:'西區'},
+    {id:'E3',type:'四門冷藏',name:'瑞興六門工作檯冰箱',price:42000,from:'初醒早午餐',district:'北屯區'},
+    {id:'E4',type:'生啤機',name:'四口生啤機含冷卻',price:48000,from:'微醺餐酒館',district:'西區'},
+    {id:'E5',type:'油炸機',name:'雙槽電炸機',price:14000,from:'丼丼日式食堂',district:'南屯區'},
+    {id:'E6',type:'蒸烤箱',name:'萬能蒸烤箱（10盤）',price:120000,from:'炙燒和牛燒肉',district:'西屯區'},
+  ];
+
+  const escrows = [
+    {id:'T1',listingId:'L8',listingName:'微醺餐酒館',price:1350000,status:'價金保管中',
+      buyer:'承接者 A',kind:'listing',createdAt:'2026-05-28'},
+    {id:'T2',listingId:'L6',listingName:'珍煮丹手搖（直營釋出）',price:480000,status:'交割進行中',
+      buyer:'承接者 B',kind:'listing',createdAt:'2026-06-02'},
+  ];
+
+  return {listings,brands,usedEquip,escrows,seq:100};
+}
+
+/* ==================================================================
+   四、狀態與持久化
+   ================================================================== */
+const LS_KEY = 'gongdao_mvp_v1';
+let DB = load();
+let UI = { role:'buyer', tab:null, detailId:null, escrowId:null, eqDraft:[] };
+
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  const fresh = seedData();
+  localStorage.setItem(LS_KEY, JSON.stringify(fresh));
+  return fresh;
+}
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }
+function resetDemo(){
+  DB = seedData(); save();
+  UI = { role:UI.role, tab:null, detailId:null, escrowId:null, eqDraft:[] };
+  render();
+  toast('已重置示範資料');
+}
+function nextId(prefix){ DB.seq=(DB.seq||100)+1; return prefix+DB.seq; }
+
+/* ==================================================================
+   五、工具函式
+   ================================================================== */
+function money(n){ return 'NT$'+Number(n||0).toLocaleString('en-US'); }
+function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function verifyState(v){
+  const all = v.store && v.equip && v.lease;
+  const any = v.store || v.equip || v.lease;
+  if(all) return {key:'verified',label:'已驗證',cls:'verified'};
+  if(any) return {key:'verifying',label:'驗證中',cls:'verifying'};
+  return {key:'none',label:'未驗證',cls:''};
+}
+function listingById(id){ return DB.listings.find(l=>l.id===id); }
+function marketRange(type){ return EQUIP_MARKET[type]||null; }
+function isOverMarket(type,price){ const r=marketRange(type); return r && price>r[1]; }
+
+/* ==================================================================
+   六、角色定義
+   ================================================================== */
+const ROLES = {
+  seller:{label:'頂讓者',sub:'賣方 · 刊登店面、查看詢價、確認交割',tabs:['我的刊登','刊登新物件','我的履保交易']},
+  buyer :{label:'承接者',sub:'買方 · 瀏覽篩選、設備估價、出價、履保付款、確認收店',tabs:['瀏覽物件','我的承接','設備需求媒合']},
+  partner:{label:'合作夥伴',sub:'加盟品牌／設備廠商 · 上架、媒合 lead、媒合費帳單',tabs:['品牌媒合 Lead','二手設備上架','媒合費帳單']},
+  admin :{label:'平台管理員',sub:'審核驗證、管理履保與爭議、收入儀表板',tabs:['收入儀表板','物件驗證審核','履保交易管理']},
+};
+
+/* ==================================================================
+   七、渲染主流程
+   ================================================================== */
+function render(){
+  renderRoleTabs();
+  const role = ROLES[UI.role];
+  if(!UI.tab || !role.tabs.includes(UI.tab)) UI.tab = role.tabs[0];
+
+  const app = document.getElementById('app');
+  app.innerHTML='';
+  app.appendChild(el(`
+    <div class="role-banner">
+      <h1>${role.label}</h1>
+      <span class="sub">${role.sub}</span>
+    </div>`));
+
+  // subnav
+  const nav = el('<div class="subnav"></div>');
+  role.tabs.forEach(t=>{
+    const b=el(`<button>${t}</button>`);
+    if(t===UI.tab) b.classList.add('active');
+    b.onclick=()=>{ UI.tab=t; UI.detailId=null; UI.escrowId=null; render(); };
+    nav.appendChild(b);
+  });
+  app.appendChild(nav);
+
+  const body = el('<div></div>');
+  app.appendChild(body);
+
+  // route
+  if(UI.role==='buyer'){
+    if(UI.tab==='瀏覽物件'){ UI.detailId ? renderListingDetail(body,'buyer') : renderBrowse(body); }
+    else if(UI.tab==='我的承接') renderMyEscrows(body,'buyer');
+    else if(UI.tab==='設備需求媒合') renderEquipMatch(body);
+  }else if(UI.role==='seller'){
+    if(UI.tab==='我的刊登'){ UI.detailId ? renderListingDetail(body,'seller') : renderSellerListings(body); }
+    else if(UI.tab==='刊登新物件') renderSellForm(body);
+    else if(UI.tab==='我的履保交易') renderMyEscrows(body,'seller');
+  }else if(UI.role==='partner'){
+    if(UI.tab==='品牌媒合 Lead') renderPartnerLeads(body);
+    else if(UI.tab==='二手設備上架') renderPartnerEquip(body);
+    else if(UI.tab==='媒合費帳單') renderPartnerBilling(body);
+  }else if(UI.role==='admin'){
+    if(UI.tab==='收入儀表板') renderDashboard(body);
+    else if(UI.tab==='物件驗證審核') renderAdminVerify(body);
+    else if(UI.tab==='履保交易管理') renderAdminEscrow(body);
+  }
+}
+
+function renderRoleTabs(){
+  const wrap=document.getElementById('roleTabs'); wrap.innerHTML='';
+  Object.keys(ROLES).forEach(k=>{
+    const b=el(`<button>${ROLES[k].label}</button>`);
+    if(k===UI.role) b.classList.add('active');
+    b.onclick=()=>{ UI.role=k; UI.tab=null; UI.detailId=null; UI.escrowId=null; render(); };
+    wrap.appendChild(b);
+  });
+}
+
+/* ==================================================================
+   模組 1：瀏覽 + 篩選（買方）
+   ================================================================== */
+let FILTER = {district:'',cuisine:'',ping:'',price:'',verified:''};
+function renderBrowse(root){
+  root.appendChild(el(`<p class="section-intro">中立、客觀的頂讓物件清單。每筆物件的驗證徽章由平台依「店況查核＋設備存證＋租約確認」三項認定。付費的合作推薦不影響此處排序。</p>`));
+
+  const f = el(`
+  <div class="filters">
+    <div class="field"><label>行政區</label><select id="f-district"><option value="">全部</option>${DISTRICTS.map(d=>`<option ${FILTER.district===d?'selected':''}>${d}</option>`).join('')}</select></div>
+    <div class="field"><label>餐飲類型</label><select id="f-cuisine"><option value="">全部</option>${CUISINES.map(c=>`<option ${FILTER.cuisine===c?'selected':''}>${c}</option>`).join('')}</select></div>
+    <div class="field"><label>坪數區間</label><select id="f-ping">
+      <option value="">不限</option>
+      <option value="0-20" ${FILTER.ping==='0-20'?'selected':''}>20 坪以下</option>
+      <option value="20-40" ${FILTER.ping==='20-40'?'selected':''}>20–40 坪</option>
+      <option value="40-999" ${FILTER.ping==='40-999'?'selected':''}>40 坪以上</option>
+    </select></div>
+    <div class="field"><label>頂讓金區間</label><select id="f-price">
+      <option value="">不限</option>
+      <option value="0-500000" ${FILTER.price==='0-500000'?'selected':''}>50 萬以下</option>
+      <option value="500000-1000000" ${FILTER.price==='500000-1000000'?'selected':''}>50–100 萬</option>
+      <option value="1000000-999999999" ${FILTER.price==='1000000-999999999'?'selected':''}>100 萬以上</option>
+    </select></div>
+    <div class="field"><label>驗證狀態</label><select id="f-verified">
+      <option value="">全部</option>
+      <option value="verified" ${FILTER.verified==='verified'?'selected':''}>僅看已驗證</option>
+    </select></div>
+    <div class="filter-actions"><button class="btn ghost sm" id="f-clear">清除篩選</button></div>
+  </div>`);
+  root.appendChild(f);
+  ['district','cuisine','ping','price','verified'].forEach(k=>{
+    f.querySelector('#f-'+k).onchange=e=>{ FILTER[k]=e.target.value; render(); };
+  });
+  f.querySelector('#f-clear').onclick=()=>{ FILTER={district:'',cuisine:'',ping:'',price:'',verified:''}; render(); };
+
+  const list = DB.listings.filter(l=>{
+    if(FILTER.district && l.district!==FILTER.district) return false;
+    if(FILTER.cuisine && l.cuisine!==FILTER.cuisine) return false;
+    if(FILTER.ping){ const [a,b]=FILTER.ping.split('-').map(Number); if(l.ping<a||l.ping>b) return false; }
+    if(FILTER.price){ const [a,b]=FILTER.price.split('-').map(Number); if(l.price<a||l.price>b) return false; }
+    if(FILTER.verified==='verified' && verifyState(l.verify).key!=='verified') return false;
+    return true;
+  });
+
+  root.appendChild(el(`<p class="result-count">共 ${list.length} 筆物件</p>`));
+  if(!list.length){ root.appendChild(el(`<div class="empty">沒有符合條件的物件，試著放寬篩選。</div>`)); return; }
+
+  const wrap=el('<div></div>');
+  list.forEach(l=>{
+    const vs=verifyState(l.verify);
+    const card=el(`
+      <div class="listing">
+        <div class="lead"><div class="price">${(l.price/10000).toLocaleString()}<small>萬 頂讓金</small></div></div>
+        <div class="body">
+          <h3>${l.name}</h3>
+          <div class="meta">
+            <span>${l.city}${l.district}</span><span>${l.ping} 坪</span>
+            <span>月租 ${money(l.rent)}</span><span>租約剩 ${l.leaseLeft} 月</span>
+          </div>
+          <div class="meta" style="margin-top:4px">${l.monthlyRev}</div>
+          <div class="tags">
+            <span class="badge type">${l.cuisine}</span>
+            <span class="badge ${vs.cls}">${vs.label}</span>
+            ${l.status==='transferring'?'<span class="badge">頂讓中</span>':''}
+          </div>
+        </div>
+      </div>`);
+    card.onclick=()=>{ UI.detailId=l.id; render(); window.scrollTo(0,0); };
+    wrap.appendChild(card);
+  });
+  root.appendChild(wrap);
+}
+
+/* ==================================================================
+   模組 1+2+4：物件詳情（含設備估價對照、信任防火牆品牌媒合）
+   ================================================================== */
+function renderListingDetail(root,viewRole){
+  const l=listingById(UI.detailId);
+  if(!l){ UI.detailId=null; return render(); }
+  const vs=verifyState(l.verify);
+
+  const back=el('<span class="back-link">← 返回清單</span>');
+  back.onclick=()=>{ UI.detailId=null; render(); };
+  root.appendChild(back);
+
+  root.appendChild(el(`
+    <div class="detail-head">
+      <div>
+        <div class="eyebrow">${l.city}${l.district} · ${l.cuisine}</div>
+        <h2>${l.name}</h2>
+      </div>
+      <div style="text-align:right">
+        <span class="badge ${vs.cls}" style="font-size:13px">${vs.label}</span>
+        ${l.status==='transferring'?'<div class="pill" style="margin-top:8px">頂讓中</div>':''}
+      </div>
+    </div>`));
+
+  root.appendChild(el(`
+    <div class="detail-grid">
+      <div class="dg-cell"><div class="k">頂讓金</div><div class="v gold">${money(l.price)}</div></div>
+      <div class="dg-cell"><div class="k">坪數</div><div class="v">${l.ping} 坪</div></div>
+      <div class="dg-cell"><div class="k">月租</div><div class="v">${money(l.rent)}</div></div>
+      <div class="dg-cell"><div class="k">租約剩餘</div><div class="v">${l.leaseLeft} 月</div></div>
+    </div>`));
+
+  root.appendChild(el(`
+    <div class="rowcard">
+      <div class="split">
+        <div><div class="k" style="font-size:11px;letter-spacing:2px;color:var(--ink-2)">頂讓原因</div><div>${l.reason}</div></div>
+      </div>
+      <div style="margin-top:14px"><div class="k" style="font-size:11px;letter-spacing:2px;color:var(--ink-2)">近月營業概況</div><div>${l.monthlyRev}</div></div>
+    </div>`));
+
+  // ---- 模組2：設備估價對照（中立信任功能）----
+  root.appendChild(el(`<h2 class="h">設備估價對照<span class="en">Equipment Valuation · Neutral</span></h2><hr class="hr-gold">`));
+  root.appendChild(el(`<p class="section-intro">每項設備自動對照「台灣中古行情參考」。賣方自填價格若高於行情上限，系統標示<span class="gold"> ⚠ 高於行情</span>，破解設備灌水、強化頂讓可信度。此為信任功能，平台不收費。</p>`));
+  const tbl=el(`<table class="eq"><thead><tr><th>設備</th><th>類型</th><th class="num">賣方自填</th><th class="num">市場中古行情</th><th class="num">對照</th></tr></thead><tbody></tbody></table>`);
+  const tb=tbl.querySelector('tbody');
+  let equipTotal=0;
+  l.equip.forEach(eq=>{
+    equipTotal+=eq.price;
+    const r=marketRange(eq.type);
+    const over=isOverMarket(eq.type,eq.price);
+    tb.appendChild(el(`<tr>
+      <td>${eq.name}</td><td class="muted">${eq.type}</td>
+      <td class="num">${money(eq.price)}</td>
+      <td class="num muted">${r?money(r[0])+'–'+money(r[1]):'—'}</td>
+      <td class="num">${over?'<span class="flag-over">⚠ 高於行情</span>':'<span class="flag-ok">合理</span>'}</td>
+    </tr>`));
+  });
+  tb.appendChild(el(`<tr><td colspan="2" class="muted">設備自填總值</td><td class="num gold">${money(equipTotal)}</td><td colspan="2"></td></tr>`));
+  root.appendChild(tbl);
+
+  // ---- 買方行動：出價 / 履保 ----
+  if(viewRole==='buyer'){
+    const existing = DB.escrows.find(t=>t.listingId===l.id);
+    if(existing){
+      root.appendChild(el(`<div class="rowcard acc"><div class="split"><div><h3>已建立履保交易</h3><div class="sub">目前狀態：<span class="gold">${existing.status}</span></div></div></div></div>`));
+      const go=el('<div class="btn-row"><button class="btn solid">前往履保交易</button></div>');
+      go.querySelector('button').onclick=()=>{ UI.tab='我的承接'; UI.escrowId=existing.id; render(); };
+      root.appendChild(go);
+    }else{
+      const bid=el(`<div class="btn-row"><button class="btn solid">出價／表達承接意願</button></div>`);
+      bid.querySelector('button').onclick=()=>openBidModal(l);
+      root.appendChild(bid);
+    }
+  }
+
+  // ---- 模組4：加盟品牌媒合（信任防火牆）----
+  renderBrandFirewall(root,l);
+}
+
+function renderBrandFirewall(root,l){
+  // 依本店坪數落在品牌偏好區間進行媒合（地段以縣市/行政區為前提）
+  const matches = DB.brands.filter(b=> l.ping>=b.pingMin && l.ping<=b.pingMax);
+  if(!matches.length) return;
+
+  const fw=el(`
+    <div class="firewall">
+      <div class="firewall-inner">
+        <span class="partner-flag">◆ 合作推薦 Sponsored</span>
+        <h2 class="h" style="margin-top:6px">此地段／坪數適合的合作品牌<span class="en">Brand Match · Paid Placement</span></h2>
+        <p class="muted" style="font-size:13px;margin:10px 0 4px">以下為<span class="gold">付費合作品牌</span>，依本店坪數（${l.ping} 坪）與地段比對而來，<b>與上方中立物件資訊明確分隔</b>，不影響物件排序或驗證結果。</p>
+        <div class="cards"></div>
+        <div class="disclaimer">資訊揭露：合作品牌依「每筆媒合 lead ${money(CONFIG.BRAND_LEAD_FEE)}」向平台付費。公道頂讓網承諾：付費合作不影響中立的物件查核與排序。</div>
+      </div>
+    </div>`);
+  const cardsWrap=fw.querySelector('.cards');
+  matches.forEach(b=>{
+    const c=el(`
+      <div class="partner-card">
+        <div>
+          <h4>${b.name}</h4>
+          <div class="pm">${b.type} · 偏好 ${b.pingMin}–${b.pingMax} 坪</div>
+          <div class="pm" style="margin-top:4px">${b.note}</div>
+        </div>
+        <div style="align-self:center"><button class="btn sm">我有興趣（送出 Lead）</button></div>
+      </div>`);
+    c.querySelector('button').onclick=()=>{
+      b.leads.push({listingId:l.id,listingName:l.name,at:'2026-06-13',fee:CONFIG.BRAND_LEAD_FEE});
+      save();
+      toast('已送出媒合 Lead，合作夥伴將收到通知');
+    };
+    cardsWrap.appendChild(c);
+  });
+  root.appendChild(fw);
+}
+
+/* ==================================================================
+   出價 Modal → 建立履保交易
+   ================================================================== */
+function openBidModal(l){
+  const buyerFee=Math.round(l.price*CONFIG.BUYER_PROTECTION_RATE);
+  showModal(`
+    <span class="close" onclick="closeModal()">×</span>
+    <h3>出價／表達承接意願</h3>
+    <p class="muted" style="font-size:13px;margin-bottom:14px">${l.name} · 頂讓金 ${money(l.price)}</p>
+    <div class="field" style="margin-bottom:14px">
+      <label>承接金額（可議價，預設為頂讓金）</label>
+      <input id="bid-amount" type="number" value="${l.price}">
+    </div>
+    <div class="rowcard" style="margin:0 0 16px">
+      <div class="split"><span class="muted">承接者履保保護費（${(CONFIG.BUYER_PROTECTION_RATE*100)}%）</span><span class="gold" id="bid-fee">${money(buyerFee)}</span></div>
+      <div class="fee-note">買的是「不被坑」：驗證＋價金保管服務。賣方另付成交佣金。</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn solid" id="bid-confirm">確認並進入履保流程</button>
+      <button class="btn ghost" onclick="closeModal()">取消</button>
+    </div>
+  `);
+  const amt=document.getElementById('bid-amount');
+  amt.oninput=()=>{ document.getElementById('bid-fee').textContent=money(Math.round((+amt.value||0)*CONFIG.BUYER_PROTECTION_RATE)); };
+  document.getElementById('bid-confirm').onclick=()=>{
+    const price=+amt.value||l.price;
+    const t={id:nextId('T'),listingId:l.id,listingName:l.name,price,status:ESCROW_STEPS[0],
+      buyer:'我（承接者）',kind:'listing',createdAt:'2026-06-13'};
+    DB.escrows.push(t); l.status='transferring'; save();
+    closeModal();
+    UI.tab='我的承接'; UI.escrowId=t.id; UI.detailId=null; render();
+    toast('已建立履保交易，進入「待買方付款」');
+  };
+}
+
+/* ==================================================================
+   模組 3：履保交易（買方/賣方共用時間軸 + 手續費試算）
+   ================================================================== */
+function renderMyEscrows(root,viewRole){
+  if(UI.escrowId){ return renderEscrowDetail(root,viewRole); }
+  const mine = DB.escrows.filter(t=>t.kind==='listing');
+  root.appendChild(el(`<p class="section-intro">${viewRole==='buyer'?'你正在承接的履保交易。價金經平台保管、買方確認收店後才放款。':'你刊登物件的履保交易進度。賣掉才付成交佣金。'}</p>`));
+  if(!mine.length){ root.appendChild(el('<div class="empty">目前沒有履保交易。</div>')); return; }
+  mine.forEach(t=>{
+    const c=el(`
+      <div class="rowcard acc">
+        <div class="split">
+          <div><h3>${t.listingName}</h3>
+            <div class="sub">交易編號 ${t.id} · 承接金額 ${money(t.price)} · 建立於 ${t.createdAt}</div>
+            <div style="margin-top:8px"><span class="pill gold">${t.status}</span></div>
+          </div>
+          <div style="align-self:center"><button class="btn sm">查看交易</button></div>
+        </div>
+      </div>`);
+    c.querySelector('button').onclick=()=>{ UI.escrowId=t.id; render(); window.scrollTo(0,0); };
+    root.appendChild(c);
+  });
+}
+
+function renderEscrowDetail(root,viewRole){
+  const t=DB.escrows.find(x=>x.id===UI.escrowId);
+  if(!t){ UI.escrowId=null; return render(); }
+  const back=el('<span class="back-link">← 返回交易清單</span>');
+  back.onclick=()=>{ UI.escrowId=null; render(); };
+  root.appendChild(back);
+
+  root.appendChild(el(`<div class="detail-head"><div><div class="eyebrow">履保交易 ${t.id}</div><h2>${t.listingName}</h2></div></div>`));
+
+  // timeline
+  const idx=ESCROW_STEPS.indexOf(t.status);
+  const tl=el('<div class="timeline"></div>');
+  ESCROW_STEPS.forEach((s,i)=>{
+    let cls=''; if(i<idx) cls='done'; else if(i===idx) cls='current';
+    tl.appendChild(el(`<div class="tl-step ${cls}"><span class="dot"></span><div class="n">0${i+1}</div><div class="lbl">${s}</div></div>`));
+  });
+  root.appendChild(tl);
+  root.appendChild(el(`<p class="muted" style="font-size:13px;margin-bottom:8px">${ESCROW_DESC[t.status]}</p>`));
+
+  // 角色化操作
+  const actions=el('<div class="btn-row"></div>');
+  if(viewRole==='buyer'){
+    if(t.status==='待買方付款'){
+      const b=el('<button class="btn solid">將價金匯入履保專戶（模擬）</button>');
+      b.onclick=()=>advanceEscrow(t,'價金保管中','價金已入履保專戶');
+      actions.appendChild(b);
+    }else if(t.status==='買方確認收店'){
+      root.appendChild(el('<p class="muted" style="font-size:13px">已確認收店，等待平台放款。</p>'));
+    }else if(t.status==='交割進行中'){
+      const b=el('<button class="btn solid">我已現場確認收店</button>');
+      b.onclick=()=>advanceEscrow(t,'買方確認收店','已確認收店，等待放款');
+      actions.appendChild(b);
+    }
+  }
+  if(viewRole==='seller'){
+    if(t.status==='價金保管中'){
+      const b=el('<button class="btn solid">開始交割（點交設備／轉租約）</button>');
+      b.onclick=()=>advanceEscrow(t,'交割進行中','交割已開始');
+      actions.appendChild(b);
+    }
+  }
+  root.appendChild(actions);
+
+  // 手續費試算明細
+  renderFeeBreakdown(root,t);
+}
+
+function renderFeeBreakdown(root,t){
+  const buyerFee=Math.round(t.price*CONFIG.BUYER_PROTECTION_RATE);
+  const sellerCommission=Math.round(t.price*CONFIG.SELLER_COMMISSION_RATE);
+  const platform=buyerFee+sellerCommission;
+  root.appendChild(el(`<h2 class="h">手續費試算明細<span class="en">Fee Breakdown · 各付各的</span></h2><hr class="hr-gold">`));
+  root.appendChild(el(`
+    <table class="fee-table">
+      <tr><td>頂讓金（成交金額）</td><td class="num">${money(t.price)}</td></tr>
+      <tr><td>承接者應付 · 履保保護費 <span class="muted">（${CONFIG.BUYER_PROTECTION_RATE*100}%）</span></td><td class="num gold">＋${money(buyerFee)}</td></tr>
+      <tr><td>頂讓者應扣 · 成交佣金 <span class="muted">（${CONFIG.SELLER_COMMISSION_RATE*100}%，賣掉才付）</span></td><td class="num gold">－${money(sellerCommission)}</td></tr>
+      <tr><td class="muted" style="font-size:13px">買方實付總額</td><td class="num muted">${money(t.price+buyerFee)}</td></tr>
+      <tr><td class="muted" style="font-size:13px">賣方實收金額</td><td class="num muted">${money(t.price-sellerCommission)}</td></tr>
+      <tr class="total"><td>平台總收入</td><td class="num">${money(platform)}</td></tr>
+    </table>
+    <p class="fee-note">承接者買的是「不被坑」（驗證＋價金保管）；頂讓者賣掉才付佣金。兩個費率寫在檔案頂部 CONFIG 常數，可隨時調整。</p>`));
+}
+
+function advanceEscrow(t,to,msg){
+  t.status=to;
+  if(to==='放款完成'){ const l=listingById(t.listingId); if(l) l.status='sold'; }
+  save(); render(); toast(msg);
+}
+
+/* ==================================================================
+   賣方：我的刊登 + 刊登表單
+   ================================================================== */
+function renderSellerListings(root){
+  root.appendChild(el(`<p class="section-intro">你刊登的頂讓物件。已驗證徽章由平台依三項查核認定，賣方無法自行設定。</p>`));
+  // 以全部物件示範（單人 demo）
+  const wrap=el('<div></div>');
+  DB.listings.forEach(l=>{
+    const vs=verifyState(l.verify);
+    const c=el(`
+      <div class="listing">
+        <div class="lead"><div class="price">${(l.price/10000).toLocaleString()}<small>萬</small></div></div>
+        <div class="body">
+          <h3>${l.name}</h3>
+          <div class="meta"><span>${l.district}</span><span>${l.ping}坪</span><span>${l.cuisine}</span></div>
+          <div class="tags"><span class="badge ${vs.cls}">${vs.label}</span>${l.status==='sold'?'<span class="badge">已成交</span>':l.status==='transferring'?'<span class="badge">頂讓中</span>':''}</div>
+        </div>
+      </div>`);
+    c.onclick=()=>{ UI.detailId=l.id; render(); window.scrollTo(0,0); };
+    wrap.appendChild(c);
+  });
+  root.appendChild(wrap);
+}
+
+function renderSellForm(root){
+  root.appendChild(el(`<p class="section-intro">刊登頂讓物件。設備清單會即時對照中古行情，協助你訂出公道的價格。</p>`));
+  if(!UI.eqDraft) UI.eqDraft=[];
+  const form=el(`
+    <div class="form-grid">
+      <div class="field"><label>店名</label><input id="s-name" placeholder="例：巷弄手沖咖啡"></div>
+      <div class="field"><label>餐飲類型</label><select id="s-cuisine">${CUISINES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+      <div class="field"><label>縣市</label><input id="s-city" value="台中市"></div>
+      <div class="field"><label>行政區</label><select id="s-district">${DISTRICTS.map(d=>`<option>${d}</option>`).join('')}</select></div>
+      <div class="field"><label>坪數</label><input id="s-ping" type="number" placeholder="坪"></div>
+      <div class="field"><label>月租（NT$）</label><input id="s-rent" type="number"></div>
+      <div class="field"><label>頂讓金（NT$）</label><input id="s-price" type="number"></div>
+      <div class="field"><label>租約剩餘（月）</label><input id="s-lease" type="number"></div>
+      <div class="field full"><label>頂讓原因</label><input id="s-reason" placeholder="例：店主移居國外"></div>
+      <div class="field full"><label>近月營業概況</label><textarea id="s-rev" placeholder="例：月均營收約 28 萬，外帶占六成"></textarea></div>
+    </div>`);
+  root.appendChild(form);
+
+  // 設備清單
+  root.appendChild(el(`<h2 class="h">設備清單<span class="en">Equipment · 即時對照中古行情</span></h2><hr class="hr-gold">`));
+  const eqArea=el('<div id="eq-area"></div>');
+  root.appendChild(eqArea);
+  const adder=el(`
+    <div class="eq-input-row">
+      <div class="field"><label>設備名稱</label><input id="eq-name" placeholder="例：雙孔義式咖啡機"></div>
+      <div class="field"><label>類型</label><select id="eq-type">${EQUIP_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div>
+      <div><button class="btn sm" id="eq-add">加入</button></div>
+    </div>
+    <div class="eq-input-row" style="grid-template-columns:1.4fr 1fr auto">
+      <div class="field"><label>賣方自填價格（NT$）</label><input id="eq-price" type="number"></div>
+      <div class="field" style="align-self:end"><div class="eq-market-hint" id="eq-hint"></div></div>
+      <div></div>
+    </div>`);
+  root.appendChild(adder);
+
+  function refreshHint(){
+    const type=document.getElementById('eq-type').value;
+    const price=+document.getElementById('eq-price').value||0;
+    const r=marketRange(type);
+    const hint=document.getElementById('eq-hint');
+    if(!r){ hint.textContent=''; return; }
+    if(price && price>r[1]){ hint.className='eq-market-hint over'; hint.textContent=`市場中古行情 ${money(r[0])}–${money(r[1])} ⚠ 高於行情`; }
+    else{ hint.className='eq-market-hint'; hint.textContent=`市場中古行情 ${money(r[0])}–${money(r[1])}`; }
+  }
+  document.getElementById('eq-type').onchange=refreshHint;
+  document.getElementById('eq-price').oninput=refreshHint;
+  refreshHint();
+
+  function drawEq(){
+    eqArea.innerHTML='';
+    if(!UI.eqDraft.length){ eqArea.appendChild(el('<p class="muted" style="font-size:13px">尚未加入設備。</p>')); return; }
+    const tbl=el(`<table class="eq"><thead><tr><th>設備</th><th>類型</th><th class="num">自填</th><th class="num">行情</th><th class="num">對照</th><th></th></tr></thead><tbody></tbody></table>`);
+    const tb=tbl.querySelector('tbody');
+    UI.eqDraft.forEach((eq,i)=>{
+      const r=marketRange(eq.type),over=isOverMarket(eq.type,eq.price);
+      const tr=el(`<tr><td>${eq.name}</td><td class="muted">${eq.type}</td><td class="num">${money(eq.price)}</td>
+        <td class="num muted">${r?money(r[0])+'–'+money(r[1]):'—'}</td>
+        <td class="num">${over?'<span class="flag-over">⚠ 高於行情</span>':'<span class="flag-ok">合理</span>'}</td>
+        <td class="num"><button class="btn ghost sm">移除</button></td></tr>`);
+      tr.querySelector('button').onclick=()=>{ UI.eqDraft.splice(i,1); drawEq(); };
+      tb.appendChild(tr);
+    });
+    eqArea.appendChild(tbl);
+  }
+  drawEq();
+
+  document.getElementById('eq-add').onclick=()=>{
+    const name=document.getElementById('eq-name').value.trim();
+    const type=document.getElementById('eq-type').value;
+    const price=+document.getElementById('eq-price').value||0;
+    if(!name){ toast('請填設備名稱'); return; }
+    UI.eqDraft.push({name,type,price});
+    document.getElementById('eq-name').value=''; document.getElementById('eq-price').value='';
+    refreshHint(); drawEq();
+  };
+
+  const submit=el('<div class="btn-row" style="margin-top:24px"><button class="btn solid">送出刊登</button></div>');
+  submit.querySelector('button').onclick=()=>{
+    const g=id=>document.getElementById(id).value;
+    const name=g('s-name').trim();
+    if(!name){ toast('請填店名'); return; }
+    const l={id:nextId('L'),name,cuisine:g('s-cuisine'),city:g('s-city')||'台中市',district:g('s-district'),
+      ping:+g('s-ping')||0,rent:+g('s-rent')||0,price:+g('s-price')||0,reason:g('s-reason')||'—',
+      leaseLeft:+g('s-lease')||0,monthlyRev:g('s-rev')||'—',
+      verify:{store:false,equip:false,lease:false},status:'available',equip:UI.eqDraft.slice()};
+    DB.listings.unshift(l); UI.eqDraft=[]; save();
+    UI.tab='我的刊登'; render();
+    toast('已刊登，初始為「未驗證」，待平台查核');
+  };
+  root.appendChild(submit);
+}
+
+/* ==================================================================
+   模組 5：設備需求媒合（承接者）— 新品 + 二手擔保
+   ================================================================== */
+function renderEquipMatch(root){
+  root.appendChild(el(`<p class="section-intro">剛接手店面？這裡媒合設備需求。<span class="gold">合作廠商</span>清楚標示（信任防火牆）；二手設備走與頂讓相同的履保擔保流程，平台只當擔保＋媒合層，<b>物流與安裝由買賣雙方自理</b>。</p>`));
+
+  // 新品廠商媒合（合作廠商 — 防火牆）
+  const fw=el(`
+    <div class="firewall">
+      <div class="firewall-inner">
+        <span class="partner-flag">◆ 合作廠商 Sponsored</span>
+        <h2 class="h" style="margin-top:6px">新品設備 · 合作廠商媒合<span class="en">New Equipment · Paid Partners</span></h2>
+        <p class="muted" style="font-size:13px;margin:10px 0 4px">以下為<span class="gold">付費合作廠商</span>，與下方中立的二手設備擔保交易明確分隔。送出需求即導給合作廠商，平台按每筆媒合費 ${money(CONFIG.EQ_NEW_MATCH_FEE)} 計。</p>
+        <div class="cards"></div>
+        <div class="disclaimer">資訊揭露：合作廠商為付費置入，與二手擔保交易區隔。物流安裝由廠商與買方協調。</div>
+      </div>
+    </div>`);
+  const vendors=[
+    {name:'富士山食品機械',cat:'製冰機 · 冷藏冷凍'},
+    {name:'鑫龍不鏽鋼',cat:'煎台 · 爐具 · 工作檯'},
+    {name:'金鋒餐飲設備',cat:'油炸機 · 蒸烤箱'},
+  ];
+  const cw=fw.querySelector('.cards');
+  vendors.forEach(v=>{
+    const c=el(`<div class="partner-card"><div><h4>${v.name}</h4><div class="pm">${v.cat}</div></div>
+      <div style="align-self:center"><button class="btn sm">送出新品需求</button></div></div>`);
+    c.querySelector('button').onclick=()=>toast('已送出新品需求，合作廠商將與你聯繫');
+    cw.appendChild(c);
+  });
+  root.appendChild(fw);
+
+  // 二手設備擔保交易（中立，履保）
+  root.appendChild(el(`<h2 class="h">二手設備 · 擔保交易<span class="en">Used Equipment · Escrow Protected</span></h2><hr class="hr-gold">`));
+  root.appendChild(el(`<p class="section-intro">其他關店物件釋出的二手設備，走履保擔保流程：價金保管 → 確認 → 放款。<b>平台只當擔保與媒合層，物流安裝請買賣雙方自理。</b></p>`));
+  const wrap=el('<div></div>');
+  DB.usedEquip.forEach(e=>{
+    const r=marketRange(e.type),over=isOverMarket(e.type,e.price);
+    const fee=Math.round(e.price*CONFIG.EQ_USED_PROTECTION);
+    const c=el(`
+      <div class="rowcard">
+        <div class="split">
+          <div>
+            <h3>${e.name}</h3>
+            <div class="sub">${e.type} · 釋出自「${e.from}」· ${e.district}</div>
+            <div style="margin-top:8px"><span class="gold" style="font-family:var(--display);font-size:22px">${money(e.price)}</span>
+              <span class="muted" style="font-size:12px;margin-left:8px">中古行情 ${r?money(r[0])+'–'+money(r[1]):'—'}</span>
+              ${over?'<span class="flag-over" style="margin-left:8px">⚠ 高於行情</span>':''}</div>
+          </div>
+          <div style="align-self:center;text-align:right">
+            <div class="muted" style="font-size:12px">含履保保護費 ${money(fee)}（${CONFIG.EQ_USED_PROTECTION*100}%）</div>
+            <div class="btn-row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm solid">走履保承接</button></div>
+          </div>
+        </div>
+      </div>`);
+    c.querySelector('button').onclick=()=>{
+      const t={id:nextId('T'),listingId:e.id,listingName:'二手設備：'+e.name,price:e.price,
+        status:ESCROW_STEPS[0],buyer:'我（承接者）',kind:'equipment',createdAt:'2026-06-13'};
+      DB.escrows.push(t); save();
+      toast('已建立二手設備履保交易（待付款）');
+    };
+    wrap.appendChild(c);
+  });
+  root.appendChild(wrap);
+}
+
+/* ==================================================================
+   合作夥伴視角
+   ================================================================== */
+function renderPartnerLeads(root){
+  root.appendChild(el(`<p class="section-intro">你的加盟品牌被媒合產生的 lead。每筆 lead 依平台費率計費。</p>`));
+  DB.brands.forEach(b=>{
+    const c=el(`
+      <div class="rowcard">
+        <div class="split">
+          <div><h3>${b.name}</h3><div class="sub">${b.type} · 偏好 ${b.pingMin}–${b.pingMax} 坪 · ${b.note}</div></div>
+          <div style="text-align:right;align-self:center">
+            <div class="v" style="font-family:var(--display);font-size:30px;color:var(--gold)">${b.leads.length}</div>
+            <div class="muted" style="font-size:11px;letter-spacing:2px">LEADS</div>
+          </div>
+        </div>
+        ${b.leads.length?'<table class="eq" style="margin-top:12px"><thead><tr><th>媒合物件</th><th>日期</th><th class="num">媒合費</th></tr></thead><tbody>'+
+          b.leads.map(ld=>`<tr><td>${ld.listingName}</td><td class="muted">${ld.at}</td><td class="num">${money(ld.fee)}</td></tr>`).join('')+'</tbody></table>':''}
+      </div>`);
+    root.appendChild(c);
+  });
+}
+
+function renderPartnerEquip(root){
+  root.appendChild(el(`<p class="section-intro">上架二手設備到擔保交易市場。買方走履保流程承接，平台收履保保護費。</p>`));
+  const form=el(`
+    <div class="form-grid">
+      <div class="field"><label>設備名稱</label><input id="pe-name" placeholder="例：四口生啤機含冷卻"></div>
+      <div class="field"><label>類型</label><select id="pe-type">${EQUIP_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div>
+      <div class="field"><label>售價（NT$）</label><input id="pe-price" type="number"></div>
+      <div class="field"><label>所在行政區</label><select id="pe-district">${DISTRICTS.map(d=>`<option>${d}</option>`).join('')}</select></div>
+      <div class="field full"><label>釋出來源</label><input id="pe-from" placeholder="例：自有店面 / 關店釋出"></div>
+    </div>
+    <div class="btn-row"><button class="btn solid" id="pe-add">上架設備</button></div>`);
+  root.appendChild(form);
+  form.querySelector('#pe-add').onclick=()=>{
+    const g=id=>document.getElementById(id).value;
+    const name=g('pe-name').trim(); if(!name){ toast('請填設備名稱'); return; }
+    DB.usedEquip.unshift({id:nextId('E'),type:g('pe-type'),name,price:+g('pe-price')||0,from:g('pe-from')||'廠商釋出',district:g('pe-district')});
+    save(); render(); toast('已上架，承接者可在「設備需求媒合」看到');
+  };
+
+  root.appendChild(el(`<h2 class="h">已上架二手設備<span class="en">Listed Used Equipment</span></h2><hr class="hr-gold">`));
+  DB.usedEquip.forEach(e=>{
+    const over=isOverMarket(e.type,e.price);
+    root.appendChild(el(`<div class="rowcard"><div class="split">
+      <div><h3>${e.name}</h3><div class="sub">${e.type} · ${e.district} · ${e.from}</div></div>
+      <div style="align-self:center;text-align:right"><span class="gold" style="font-family:var(--display);font-size:22px">${money(e.price)}</span>
+      ${over?'<div class="flag-over" style="margin-top:4px">⚠ 高於行情</div>':''}</div>
+    </div></div>`));
+  });
+}
+
+function renderPartnerBilling(root){
+  root.appendChild(el(`<p class="section-intro">媒合費帳單：加盟品牌按 lead 計費；二手設備擔保交易由平台收履保保護費。</p>`));
+  let brandTotal=0; const rows=[];
+  DB.brands.forEach(b=>b.leads.forEach(ld=>{ brandTotal+=ld.fee; rows.push({brand:b.name,item:ld.listingName,at:ld.at,fee:ld.fee}); }));
+  root.appendChild(el(`
+    <div class="stats">
+      <div class="stat"><span class="phase">第二階段</span><div class="k">品牌媒合 Lead 累計費用</div><div class="v gold">${money(brandTotal)}</div><div class="d">共 ${rows.length} 筆 lead × ${money(CONFIG.BRAND_LEAD_FEE)}</div></div>
+      <div class="stat"><span class="phase">第二階段</span><div class="k">每筆 Lead 費率</div><div class="v">${money(CONFIG.BRAND_LEAD_FEE)}</div><div class="d">寫於 CONFIG 常數可調整</div></div>
+    </div>`));
+  if(rows.length){
+    const tbl=el(`<table class="eq"><thead><tr><th>品牌</th><th>媒合物件</th><th>日期</th><th class="num">媒合費</th></tr></thead><tbody></tbody></table>`);
+    const tb=tbl.querySelector('tbody');
+    rows.forEach(r=>tb.appendChild(el(`<tr><td>${r.brand}</td><td>${r.item}</td><td class="muted">${r.at}</td><td class="num">${money(r.fee)}</td></tr>`)));
+    root.appendChild(tbl);
+  }else{
+    root.appendChild(el('<div class="empty">尚無媒合費帳單。切換到「承接者 → 瀏覽物件」，在物件詳情送出品牌 Lead 即可看到帳單。</div>'));
+  }
+}
+
+/* ==================================================================
+   模組 6：管理後台
+   ================================================================== */
+function renderAdminVerify(root){
+  root.appendChild(el(`<p class="section-intro">物件驗證審核。需「店況查核＋設備存證＋租約確認」三項全部打勾，才會標為<span class="gold">已驗證</span>。</p>`));
+  DB.listings.forEach(l=>{
+    const vs=verifyState(l.verify);
+    const card=el(`
+      <div class="rowcard">
+        <div class="split">
+          <div><h3>${l.name}</h3><div class="sub">${l.district} · ${l.ping}坪 · ${l.cuisine} · 頂讓金 ${money(l.price)}</div></div>
+          <div style="align-self:center"><span class="badge ${vs.cls}">${vs.label}</span></div>
+        </div>
+        <ul class="checklist">
+          <li><input type="checkbox" data-k="store" ${l.verify.store?'checked':''}><span class="ck-label">店況查核</span></li>
+          <li><input type="checkbox" data-k="equip" ${l.verify.equip?'checked':''}><span class="ck-label">設備存證</span></li>
+          <li><input type="checkbox" data-k="lease" ${l.verify.lease?'checked':''}><span class="ck-label">租約確認</span></li>
+        </ul>
+      </div>`);
+    card.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+      cb.onchange=()=>{ l.verify[cb.dataset.k]=cb.checked; save(); render();
+        toast(verifyState(l.verify).key==='verified'?l.name+'：三項完成，已標為已驗證':'已更新查核狀態'); };
+    });
+    root.appendChild(card);
+  });
+}
+
+function renderAdminEscrow(root){
+  root.appendChild(el(`<p class="section-intro">履保交易管理。可推進／回退狀態、標記爭議。</p>`));
+  if(!DB.escrows.length){ root.appendChild(el('<div class="empty">目前沒有履保交易。</div>')); return; }
+  DB.escrows.forEach(t=>{
+    const idx=ESCROW_STEPS.indexOf(t.status);
+    const card=el(`
+      <div class="rowcard ${t.dispute?'':'acc'}" ${t.dispute?'style="border-left:2px solid var(--danger)"':''}>
+        <div class="split">
+          <div><h3>${t.listingName}</h3>
+            <div class="sub">${t.id} · ${t.kind==='equipment'?'二手設備擔保':'頂讓履保'} · 金額 ${money(t.price)} · 買方 ${t.buyer}</div>
+            <div style="margin-top:8px"><span class="pill gold">${t.status}</span>${t.dispute?'<span class="pill danger" style="margin-left:6px">爭議中</span>':''}</div>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn ghost sm" data-act="back" ${idx<=0?'disabled':''}>← 回退</button>
+          <button class="btn sm" data-act="fwd" ${idx>=ESCROW_STEPS.length-1?'disabled':''}>推進 →</button>
+          <button class="btn danger sm" data-act="dispute">${t.dispute?'解除爭議':'標記爭議'}</button>
+        </div>
+      </div>`);
+    card.querySelector('[data-act=back]').onclick=()=>{ if(idx>0){ t.status=ESCROW_STEPS[idx-1]; save(); render(); toast('已回退至「'+t.status+'」'); } };
+    card.querySelector('[data-act=fwd]').onclick=()=>{ if(idx<ESCROW_STEPS.length-1){ advanceEscrow(t,ESCROW_STEPS[idx+1],'已推進至「'+ESCROW_STEPS[idx+1]+'」'); } };
+    card.querySelector('[data-act=dispute]').onclick=()=>{ t.dispute=!t.dispute; save(); render(); toast(t.dispute?'已標記爭議':'已解除爭議'); };
+    root.appendChild(card);
+  });
+}
+
+function renderDashboard(root){
+  root.appendChild(el(`<p class="section-intro">分層收入堆疊。以雜誌風數字呈現各階段收入來源。</p>`));
+
+  // 第一階段：頂讓手續費（買方保護費＋賣方佣金），以已成交/進行中交易計
+  let buyerProt=0,sellerComm=0;
+  DB.escrows.filter(t=>t.kind==='listing').forEach(t=>{
+    buyerProt+=Math.round(t.price*CONFIG.BUYER_PROTECTION_RATE);
+    sellerComm+=Math.round(t.price*CONFIG.SELLER_COMMISSION_RATE);
+  });
+  // 二手設備擔保保護費
+  let eqEscrow=0;
+  DB.escrows.filter(t=>t.kind==='equipment').forEach(t=>eqEscrow+=Math.round(t.price*CONFIG.EQ_USED_PROTECTION));
+  // 第二階段：加盟品牌媒合費
+  let brandFee=0,leadCount=0;
+  DB.brands.forEach(b=>b.leads.forEach(ld=>{ brandFee+=ld.fee; leadCount++; }));
+
+  const tierTransfer=buyerProt+sellerComm;
+  const tierEquip=eqEscrow;
+  const grand=tierTransfer+brandFee+tierEquip;
+
+  root.appendChild(el(`
+    <div class="stats">
+      <div class="stat">
+        <span class="phase">第一階段</span>
+        <div class="k">頂讓成交手續費（主幹）</div>
+        <div class="v gold">${money(tierTransfer)}</div>
+        <div class="d">買方保護費 ${money(buyerProt)} ＋ 賣方佣金 ${money(sellerComm)}</div>
+      </div>
+      <div class="stat">
+        <span class="phase">第二階段</span>
+        <div class="k">加盟品牌媒合費</div>
+        <div class="v">${money(brandFee)}</div>
+        <div class="d">${leadCount} 筆 lead × ${money(CONFIG.BRAND_LEAD_FEE)}</div>
+      </div>
+      <div class="stat">
+        <span class="phase">第二階段</span>
+        <div class="k">設備媒合費（二手擔保）</div>
+        <div class="v">${money(tierEquip)}</div>
+        <div class="d">二手設備履保保護費 ${CONFIG.EQ_USED_PROTECTION*100}%</div>
+      </div>
+      <div class="stat" style="border-left:2px solid var(--gold)">
+        <span class="phase" style="border-color:var(--gold);color:var(--gold)">收入合計</span>
+        <div class="k">平台總收入</div>
+        <div class="v gold">${money(grand)}</div>
+        <div class="d">分層堆疊：主幹 ＋ 加值層</div>
+      </div>
+    </div>`));
+
+  // 交易摘要
+  root.appendChild(el(`<h2 class="h">履保交易概況<span class="en">Escrow Overview</span></h2><hr class="hr-gold">`));
+  const tbl=el(`<table class="eq"><thead><tr><th>交易</th><th>物件</th><th>類型</th><th>狀態</th><th class="num">金額</th></tr></thead><tbody></tbody></table>`);
+  const tb=tbl.querySelector('tbody');
+  DB.escrows.forEach(t=>tb.appendChild(el(`<tr><td>${t.id}</td><td>${t.listingName}</td><td class="muted">${t.kind==='equipment'?'設備擔保':'頂讓履保'}</td><td>${t.dispute?'<span class="flag-over">爭議</span>':'<span class="gold">'+t.status+'</span>'}</td><td class="num">${money(t.price)}</td></tr>`)));
+  root.appendChild(tbl);
+
+  // 驗證概況
+  const verified=DB.listings.filter(l=>verifyState(l.verify).key==='verified').length;
+  root.appendChild(el(`<p class="muted" style="font-size:13px;margin-top:18px">物件總數 ${DB.listings.length} 筆，已驗證 ${verified} 筆 · 合作品牌 ${DB.brands.length} 個 · 二手設備 ${DB.usedEquip.length} 件</p>`));
+}
+
+/* ==================================================================
+   Modal helpers
+   ================================================================== */
+function showModal(html){
+  document.getElementById('modalBox').innerHTML=html;
+  document.getElementById('modalBg').classList.add('show');
+}
+function closeModal(){ document.getElementById('modalBg').classList.remove('show'); }
+document.getElementById('modalBg').addEventListener('click',e=>{ if(e.target.id==='modalBg') closeModal(); });
+
+/* ==================================================================
+   啟動
+   ================================================================== */
+render();
+</script>
+</body>
+</html>
