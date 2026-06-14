@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>潮汐 TIDAL — Threads 自動化工作室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0E0E10;
+    --bg-secondary: #161618;
+    --bg-tertiary: #1F1F22;
+    --bg-elevated: #2A2A2E;
+    --text-primary: #F5F1E8;
+    --text-secondary: #A8A29A;
+    --text-tertiary: #6B665F;
+    --accent: #C9A84C;
+    --accent-dim: #8C7332;
+    --accent-bright: #E0BC5C;
+    --teal: #5E9B97;
+    --teal-dim: #3E6764;
+    --border: rgba(245, 241, 232, 0.08);
+    --border-strong: rgba(245, 241, 232, 0.16);
+    --danger: #C45A4D;
+    --success: #6B9A7A;
+    --warning: #D4A05A;
+    --serif: 'Noto Serif TC', 'Cormorant Garamond', serif;
+    --display: 'Cormorant Garamond', 'Noto Serif TC', serif;
+    --sans: 'Noto Sans TC', 'Inter', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background:
+      radial-gradient(1100px 600px at 78% -8%, rgba(94,155,151,0.06), transparent 55%),
+      radial-gradient(900px 520px at 8% 108%, rgba(201,168,76,0.05), transparent 55%),
+      var(--bg-primary);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: rgba(201,168,76,0.28); color: var(--text-primary); }
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea { font-family: inherit; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--bg-elevated); border-radius: 6px; border: 2px solid var(--bg-primary); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
+
+  /* Layout */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 286px;
+    background: linear-gradient(180deg, var(--bg-secondary), #131315);
+    border-right: 1px solid var(--border);
+    padding: 34px 22px 40px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .main { flex: 1; padding: 52px 64px 90px; max-width: calc(100vw - 286px); }
+
+  .brand-row { display: flex; align-items: baseline; gap: 10px; }
+  .brand {
+    font-family: var(--display);
+    font-size: 30px; font-weight: 500;
+    letter-spacing: 0.01em; color: var(--accent);
+    font-style: italic; line-height: 1;
+  }
+  .brand-mark {
+    font-family: var(--serif); font-size: 22px; font-weight: 600;
+    color: var(--text-primary); letter-spacing: 0.18em;
+  }
+  .brand-sub {
+    font-family: var(--serif); font-size: 10px; letter-spacing: 0.34em;
+    color: var(--text-tertiary); text-transform: uppercase; margin: 8px 0 34px;
+  }
+  .acct-chip {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--bg-tertiary); border: 1px solid var(--border);
+    border-radius: 6px; padding: 11px 13px; margin-bottom: 30px;
+  }
+  .acct-av {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--accent), var(--teal));
+    display: grid; place-items: center;
+    font-family: var(--display); font-style: italic; font-size: 17px;
+    color: var(--bg-primary); font-weight: 600;
+  }
+  .acct-meta { min-width: 0; flex: 1; }
+  .acct-name { font-size: 13px; color: var(--text-primary); letter-spacing: 0.02em; }
+  .acct-handle { font-size: 11px; color: var(--text-tertiary); }
+  .acct-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px rgba(107,154,122,0.15); }
+
+  .nav-section {
+    font-family: var(--serif); font-size: 9.5px; letter-spacing: 0.28em;
+    color: var(--text-tertiary); text-transform: uppercase;
+    margin: 26px 0 10px; padding-left: 12px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 13px;
+    padding: 10px 14px; border-radius: 5px; font-size: 13px;
+    color: var(--text-secondary); cursor: pointer;
+    transition: all 0.18s; margin-bottom: 2px; letter-spacing: 0.02em;
+    border-left: 2px solid transparent;
+  }
+  .nav-item:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+  .nav-item.active { background: var(--bg-tertiary); color: var(--accent); border-left-color: var(--accent); }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.4; opacity: 0.85; }
+  .nav-item .tail {
+    margin-left: auto; font-family: var(--display); font-style: italic;
+    font-size: 12px; color: var(--text-tertiary);
+  }
+  .nav-item.active .tail { color: var(--accent-dim); }
+
+  .side-foot {
+    margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--border);
+    font-size: 10.5px; color: var(--text-tertiary); letter-spacing: 0.04em; line-height: 1.7;
+  }
+
+  /* Page head */
+  .page { display: none; animation: fade 0.4s ease; }
+  .page.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .page-head { margin-bottom: 42px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  .page-eyebrow {
+    font-family: var(--serif); font-size: 11px; letter-spacing: 0.3em;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 13px;
+  }
+  .page-title {
+    font-family: var(--display); font-size: 46px; font-weight: 500;
+    letter-spacing: -0.01em; line-height: 1.05; margin-bottom: 14px;
+  }
+  .page-title em { font-style: italic; color: var(--accent); font-weight: 400; }
+  .page-desc { font-size: 14px; color: var(--text-secondary); max-width: 560px; line-height: 1.7; }
+
+  /* Cards */
+  .card {
+    background: var(--bg-secondary); border: 1px solid var(--border);
+    border-radius: 8px; padding: 30px; margin-bottom: 24px;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--border);
+  }
+  .card-title { font-family: var(--serif); font-size: 19px; font-weight: 500; letter-spacing: 0.02em; }
+  .card-sub { font-size: 12px; color: var(--text-tertiary); margin-top: 5px; letter-spacing: 0.04em; }
+
+  .grid { display: grid; gap: 24px; }
+  .g-2 { grid-template-columns: 1.55fr 1fr; }
+  .g-3 { grid-template-columns: repeat(3, 1fr); }
+  .g-4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 1180px) { .g-2, .g-3, .g-4 { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 760px) { .g-2, .g-3, .g-4 { grid-template-columns: 1fr; } }
+
+  /* Stat */
+  .stat {
+    background: var(--bg-secondary); border: 1px solid var(--border);
+    border-radius: 8px; padding: 24px; position: relative; overflow: hidden;
+  }
+  .stat::after {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+    background: var(--accent); opacity: 0.5;
+  }
+  .stat.teal::after { background: var(--teal); }
+  .stat-label {
+    font-size: 10px; letter-spacing: 0.18em; color: var(--text-tertiary);
+    text-transform: uppercase; margin-bottom: 14px;
+  }
+  .stat-value { font-family: var(--display); font-size: 40px; font-weight: 500; line-height: 1; letter-spacing: -0.01em; }
+  .stat-value .unit { font-size: 15px; color: var(--text-tertiary); font-style: italic; margin-left: 4px; }
+  .stat-delta { font-size: 11.5px; margin-top: 12px; letter-spacing: 0.03em; }
+  .up { color: var(--success); } .down { color: var(--danger); }
+
+  /* Buttons */
+  .btn {
+    background: transparent; border: 1px solid var(--border-strong);
+    color: var(--text-primary); padding: 10px 18px; border-radius: 5px;
+    font-size: 11.5px; letter-spacing: 0.12em; transition: all 0.18s;
+    text-transform: uppercase; font-weight: 400; display: inline-flex;
+    align-items: center; gap: 8px;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--bg-primary); font-weight: 500; }
+  .btn-primary:hover { background: var(--accent-bright); border-color: var(--accent-bright); color: var(--bg-primary); }
+  .btn-teal { background: var(--teal); border-color: var(--teal); color: var(--bg-primary); font-weight: 500; }
+  .btn-teal:hover { background: #6FB0AB; border-color: #6FB0AB; color: var(--bg-primary); }
+  .btn-sm { padding: 6px 12px; font-size: 10.5px; }
+  .btn-ghost { border-color: transparent; color: var(--text-tertiary); }
+  .btn-ghost:hover { border-color: transparent; color: var(--accent); }
+  .btn-danger { color: var(--danger); border-color: rgba(196,90,77,0.3); }
+  .btn-danger:hover { background: rgba(196,90,77,0.1); border-color: var(--danger); color: var(--danger); }
+
+  /* Forms */
+  .field { margin-bottom: 20px; }
+  .field-label { display: block; font-size: 10.5px; letter-spacing: 0.15em; color: var(--text-tertiary); text-transform: uppercase; margin-bottom: 8px; font-weight: 500; }
+  .field-input, .field-select, .field-textarea {
+    width: 100%; background: var(--bg-tertiary); border: 1px solid var(--border);
+    color: var(--text-primary); padding: 11px 14px; border-radius: 5px;
+    font-size: 13px; transition: border-color 0.18s;
+  }
+  .field-input:focus, .field-select:focus, .field-textarea:focus { outline: none; border-color: var(--accent-dim); }
+  .field-textarea { resize: vertical; min-height: 150px; line-height: 1.7; }
+  .field-row { display: flex; gap: 16px; } .field-row > * { flex: 1; }
+
+  /* Badge / chips */
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
+  .badge-gold { background: rgba(201,168,76,0.15); color: var(--accent); }
+  .badge-teal { background: rgba(94,155,151,0.15); color: var(--teal); }
+  .badge-green { background: rgba(107,154,122,0.16); color: #8FB89B; }
+  .badge-grey { background: var(--bg-tertiary); color: var(--text-tertiary); }
+  .badge-red { background: rgba(196,90,77,0.15); color: var(--danger); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px; background: var(--bg-tertiary);
+    border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px;
+    font-size: 12px; color: var(--text-secondary); letter-spacing: 0.02em;
+  }
+  .tag .x { color: var(--text-tertiary); cursor: pointer; font-size: 14px; line-height: 1; }
+  .tag .x:hover { color: var(--danger); }
+
+  /* Tables */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th { text-align: left; padding: 13px 16px; font-size: 10px; letter-spacing: 0.15em; color: var(--text-tertiary); text-transform: uppercase; font-weight: 500; border-bottom: 1px solid var(--border-strong); }
+  .data-table td { padding: 15px 16px; border-bottom: 1px solid var(--border); color: var(--text-primary); vertical-align: middle; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--bg-tertiary); }
+
+  /* Composer preview (Threads-style) */
+  .compose-wrap { display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
+  @media (max-width: 1080px) { .compose-wrap { grid-template-columns: 1fr; } }
+  .counter { font-family: var(--display); font-style: italic; font-size: 15px; color: var(--text-tertiary); }
+  .counter.warn { color: var(--warning); } .counter.over { color: var(--danger); }
+
+  .preview-phone {
+    background: #0a0a0b; border: 1px solid var(--border-strong); border-radius: 16px;
+    padding: 20px; position: sticky; top: 24px;
+  }
+  .pv-head { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+  .pv-av { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,var(--accent),var(--teal)); display: grid; place-items: center; font-family: var(--display); font-style: italic; color: var(--bg-primary); font-weight: 600; }
+  .pv-name { font-size: 14px; font-weight: 500; }
+  .pv-time { font-size: 11px; color: var(--text-tertiary); }
+  .pv-body { font-size: 14px; line-height: 1.65; color: var(--text-primary); white-space: pre-wrap; word-break: break-word; min-height: 40px; }
+  .pv-body .ph { color: var(--text-tertiary); font-style: italic; }
+  .pv-media { margin-top: 14px; border: 1px dashed var(--border-strong); border-radius: 10px; height: 150px; display: grid; place-items: center; color: var(--text-tertiary); font-size: 12px; letter-spacing: 0.05em; }
+  .pv-actions { display: flex; gap: 22px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--text-tertiary); }
+  .pv-actions svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+
+  /* Radar feed */
+  .radar-item {
+    background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px;
+    padding: 20px 22px; margin-bottom: 14px; transition: border-color 0.18s;
+    position: relative; overflow: hidden;
+  }
+  .radar-item:hover { border-color: var(--border-strong); }
+  .radar-item.gone { opacity: 0; transform: translateX(40px); transition: all 0.4s; }
+  .ri-top { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+  .ri-av { width: 30px; height: 30px; border-radius: 50%; background: var(--bg-elevated); display: grid; place-items: center; font-size: 12px; color: var(--text-secondary); font-family: var(--display); font-style: italic; }
+  .ri-name { font-size: 13px; font-weight: 500; }
+  .ri-meta { font-size: 11px; color: var(--text-tertiary); }
+  .ri-score { margin-left: auto; text-align: right; }
+  .ri-score .v { font-family: var(--display); font-style: italic; font-size: 22px; color: var(--accent); line-height: 1; }
+  .ri-score .l { font-size: 9px; letter-spacing: 0.16em; color: var(--text-tertiary); text-transform: uppercase; }
+  .ri-text { font-size: 13.5px; line-height: 1.6; color: var(--text-secondary); margin-bottom: 14px; }
+  .ri-text mark { background: rgba(201,168,76,0.18); color: var(--accent-bright); padding: 0 2px; border-radius: 2px; }
+  .ri-reply {
+    background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 6px;
+    padding: 12px 14px; font-size: 13px; color: var(--text-primary); margin-bottom: 14px;
+    line-height: 1.6;
+  }
+  .ri-reply .lab { font-size: 9px; letter-spacing: 0.18em; color: var(--teal); text-transform: uppercase; display: block; margin-bottom: 6px; }
+  .ri-actions { display: flex; gap: 10px; align-items: center; }
+
+  /* Calendar */
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .cal-dow { font-size: 10px; letter-spacing: 0.16em; color: var(--text-tertiary); text-transform: uppercase; text-align: center; padding-bottom: 8px; }
+  .cal-cell { background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 6px; min-height: 92px; padding: 8px; transition: border-color 0.18s; }
+  .cal-cell:hover { border-color: var(--border-strong); }
+  .cal-cell.empty { background: transparent; border-color: transparent; }
+  .cal-cell.today { border-color: var(--accent-dim); }
+  .cal-date { font-family: var(--display); font-style: italic; font-size: 14px; color: var(--text-tertiary); margin-bottom: 6px; }
+  .cal-cell.today .cal-date { color: var(--accent); }
+  .cal-post { font-size: 10px; background: rgba(201,168,76,0.14); color: var(--accent); border-radius: 4px; padding: 3px 6px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; }
+
+  /* Toggle */
+  .switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
+  .switch input { display: none; }
+  .switch .track { position: absolute; inset: 0; background: var(--bg-elevated); border-radius: 20px; transition: 0.2s; border: 1px solid var(--border); }
+  .switch .knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--text-tertiary); transition: 0.2s; }
+  .switch input:checked + .track { background: rgba(94,155,151,0.3); border-color: var(--teal); }
+  .switch input:checked + .track .knob { left: 21px; background: var(--teal); }
+
+  /* Range */
+  input[type=range] { -webkit-appearance: none; width: 100%; height: 3px; background: var(--bg-elevated); border-radius: 3px; outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); cursor: pointer; border: 3px solid var(--bg-secondary); box-shadow: 0 0 0 1px var(--accent); }
+
+  /* Timeline */
+  .tl-item { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .tl-item:last-child { border-bottom: none; }
+  .tl-icon { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; background: var(--bg-tertiary); }
+  .tl-icon svg { width: 14px; height: 14px; stroke: var(--accent); fill: none; stroke-width: 1.5; }
+  .tl-body { flex: 1; min-width: 0; }
+  .tl-txt { font-size: 13px; color: var(--text-primary); }
+  .tl-txt b { font-weight: 500; color: var(--accent); }
+  .tl-time { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+
+  .empty-state { text-align: center; padding: 50px 20px; color: var(--text-tertiary); }
+  .empty-state svg { width: 38px; height: 38px; stroke: var(--text-tertiary); fill: none; stroke-width: 1; margin-bottom: 14px; opacity: 0.5; }
+  .empty-state .t { font-family: var(--serif); font-size: 15px; color: var(--text-secondary); margin-bottom: 6px; }
+
+  .hr { height: 1px; background: var(--border); margin: 26px 0; }
+  .muted { color: var(--text-tertiary); }
+  .quota-bar { height: 6px; background: var(--bg-elevated); border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  .quota-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--accent)); border-radius: 4px; transition: width 0.5s; }
+
+  /* Toast */
+  .toast-host { position: fixed; bottom: 28px; right: 28px; z-index: 200; display: flex; flex-direction: column; gap: 10px; }
+  .toast {
+    background: var(--bg-elevated); border: 1px solid var(--border-strong); border-left: 2px solid var(--accent);
+    border-radius: 6px; padding: 14px 20px; font-size: 13px; color: var(--text-primary);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5); animation: slidein 0.3s ease; max-width: 320px;
+  }
+  .toast.teal { border-left-color: var(--teal); }
+  @keyframes slidein { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+
+  .seg { display: inline-flex; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 6px; padding: 3px; }
+  .seg button { background: transparent; border: none; color: var(--text-secondary); padding: 7px 16px; border-radius: 4px; font-size: 12px; letter-spacing: 0.03em; transition: 0.16s; }
+  .seg button.active { background: var(--bg-elevated); color: var(--accent); }
+
+  .pill-add { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 1px dashed var(--border-strong); color: var(--text-tertiary); border-radius: 20px; padding: 5px 14px; font-size: 12px; }
+  .pill-add:hover { border-color: var(--accent-dim); color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand-row">
+      <span class="brand">潮汐</span><span class="brand-mark">TIDAL</span>
+    </div>
+    <div class="brand-sub">Threads Growth Atelier</div>
+
+    <div class="acct-chip">
+      <div class="acct-av" id="sideAv">霽</div>
+      <div class="acct-meta">
+        <div class="acct-name" id="sideName">霽月手作</div>
+        <div class="acct-handle" id="sideHandle">@jiyue.studio</div>
+      </div>
+      <div class="acct-dot" title="連線中"></div>
+    </div>
+
+    <div class="nav-section">概覽</div>
+    <div class="nav-item active" data-page="overview">
+      <svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10"/></svg>
+      <span>工作台</span><span class="tail">i</span>
+    </div>
+
+    <div class="nav-section">內容 · Content</div>
+    <div class="nav-item" data-page="composer">
+      <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      <span>排程撰寫</span><span class="tail">ii</span>
+    </div>
+    <div class="nav-item" data-page="calendar">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>內容行事曆</span><span class="tail">iii</span>
+    </div>
+    <div class="nav-item" data-page="library">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>靈感庫</span><span class="tail">iv</span>
+    </div>
+
+    <div class="nav-section">海巡 · Patrol</div>
+    <div class="nav-item" data-page="radar">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l7-4"/></svg>
+      <span>海巡雷達</span><span class="tail">v</span>
+    </div>
+    <div class="nav-item" data-page="monitors">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <span>關鍵字監測</span><span class="tail">vi</span>
+    </div>
+    <div class="nav-item" data-page="scripts">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>互動腳本</span><span class="tail">vii</span>
+    </div>
+
+    <div class="nav-section">經營 · Growth</div>
+    <div class="nav-item" data-page="analytics">
+      <svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l3-4 3 3 4-6"/></svg>
+      <span>數據分析</span><span class="tail">viii</span>
+    </div>
+    <div class="nav-item" data-page="accounts">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11"/></svg>
+      <span>帳號管理</span><span class="tail">ix</span>
+    </div>
+    <div class="nav-item" data-page="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 8 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.6 15H3.5a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 5 9.4l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 6.6V6.5a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.82 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.4 13.5H21a2 2 0 1 1 0 4z"/></svg>
+      <span>安全 · 設定</span><span class="tail">x</span>
+    </div>
+
+    <div class="side-foot">
+      潮汐 TIDAL · 自動化工作室<br>
+      v1.0 — 設計原型<br>
+      <span style="color:var(--accent-dim)">遵循平台規範與節律經營</span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ============ OVERVIEW ============ -->
+    <section class="page active" id="page-overview">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Atelier · 工作台</div>
+          <h1 class="page-title">早安，<em>霽月</em></h1>
+          <p class="page-desc">今日潮汐平穩。排程內容已就緒，海巡雷達依節律運轉，為你守住每一次值得回應的對話。</p>
+        </div>
+        <button class="btn btn-primary" onclick="go('composer')">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>撰寫新貼文
+        </button>
+      </div>
+
+      <div class="grid g-4" style="margin-bottom:24px">
+        <div class="stat"><div class="stat-label">追蹤者</div><div class="stat-value">12,840</div><div class="stat-delta up">▲ 218 · 近 7 日</div></div>
+        <div class="stat teal"><div class="stat-label">本週觸及</div><div class="stat-value">84.2<span class="unit">k</span></div><div class="stat-delta up">▲ 11.4%</div></div>
+        <div class="stat"><div class="stat-label">排程待發</div><div class="stat-value" id="ovQueue">0</div><div class="stat-delta muted">未來 14 日</div></div>
+        <div class="stat teal"><div class="stat-label">今日海巡互動</div><div class="stat-value" id="ovPatrol">38</div><div class="stat-delta up">配額 60 · 安全節律</div></div>
+      </div>
+
+      <div class="grid g-2">
+        <div class="card">
+          <div class="card-head">
+            <div><div class="card-title">近 30 日成長曲線</div><div class="card-sub">追蹤者 · 觸及 · 互動率</div></div>
+            <div class="seg">
+              <button class="active">追蹤</button><button>觸及</button>
+            </div>
+          </div>
+          <div id="growthChart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">即時動態</div><div class="card-sub">自動化軌跡</div></div></div>
+          <div id="ovTimeline"></div>
+        </div>
+      </div>
+
+      <div class="grid g-2" style="margin-top:0">
+        <div class="card">
+          <div class="card-head">
+            <div><div class="card-title">下一則排程</div><div class="card-sub">即將發布</div></div>
+            <button class="btn btn-sm" onclick="go('calendar')">查看行事曆</button>
+          </div>
+          <div id="ovNext"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">海巡配額</div><div class="card-sub">今日安全節律</div></div></div>
+          <div id="ovQuotas"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ COMPOSER ============ -->
+    <section class="page" id="page-composer">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Content · 排程撰寫</div>
+          <h1 class="page-title">撰寫<em>貼文</em></h1>
+          <p class="page-desc">把想說的話，交給最好的時機。撰寫、預覽、選定潮汐高峰時段，其餘交給潮汐。</p>
+        </div>
+      </div>
+
+      <div class="compose-wrap">
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <div><div class="card-title">內文</div><div class="card-sub">Threads 單則上限 500 字</div></div>
+              <span class="counter" id="charCount">0 / 500</span>
+            </div>
+            <textarea class="field-textarea" id="composeText" placeholder="今天想分享什麼？&#10;&#10;・一個觀點、一段故事、一句提問&#10;・結尾留一個鉤子，邀請讀者回應" oninput="updatePreview()"></textarea>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0">
+              <button class="btn btn-sm" onclick="insertSnippet('hook')"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>開場鉤子</button>
+              <button class="btn btn-sm" onclick="insertSnippet('cta')">行動呼籲</button>
+              <button class="btn btn-sm" onclick="insertSnippet('tags')">主題標籤</button>
+              <button class="btn btn-sm btn-teal" onclick="aiPolish()"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 10l-5.1 2.2L12 18l-1.9-5.8L5 10l5.1-1.2z"/></svg>潮汐潤稿</button>
+            </div>
+
+            <div class="hr"></div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label">發布日期</label>
+                <input type="date" class="field-input" id="composeDate">
+              </div>
+              <div class="field">
+                <label class="field-label">時間 · 建議 21:00 高峰</label>
+                <input type="time" class="field-input" id="composeTime" value="21:00">
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">發布帳號</label>
+              <select class="field-select" id="composeAcct">
+                <option>@jiyue.studio · 霽月手作</option>
+                <option>@tidal.daily · 潮汐日誌</option>
+              </select>
+            </div>
+
+            <div style="display:flex;gap:12px;align-items:center;margin-top:20px">
+              <button class="btn btn-primary" onclick="addToQueue()"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>加入排程</button>
+              <button class="btn" onclick="saveDraft()">存為草稿</button>
+              <span class="muted" style="font-size:12px;margin-left:auto" id="composeHint">選定時段後加入排程佇列</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- preview -->
+        <div class="preview-phone">
+          <div class="pv-head">
+            <div class="pv-av">霽</div>
+            <div><div class="pv-name">霽月手作</div><div class="pv-time" id="pvTime">現在 · @jiyue.studio</div></div>
+          </div>
+          <div class="pv-body" id="pvBody"><span class="ph">貼文預覽會顯示在這裡…</span></div>
+          <div class="pv-media" id="pvMedia" style="display:none">＋ 圖片 / 影片</div>
+          <div class="pv-actions">
+            <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:24px">
+        <div class="card-head"><div><div class="card-title">排程佇列</div><div class="card-sub">依時間排序</div></div></div>
+        <div id="queueList"></div>
+      </div>
+    </section>
+
+    <!-- ============ CALENDAR ============ -->
+    <section class="page" id="page-calendar">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Content · 內容行事曆</div>
+          <h1 class="page-title">內容<em>行事曆</em></h1>
+          <p class="page-desc">一眼看清整月的節奏。內容是否密集、是否斷檔，潮汐替你把握分寸。</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="btn btn-sm" onclick="calNav(-1)">‹</button>
+          <span id="calLabel" style="font-family:var(--display);font-style:italic;font-size:22px;min-width:160px;text-align:center"></span>
+          <button class="btn btn-sm" onclick="calNav(1)">›</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="cal" id="calGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ LIBRARY ============ -->
+    <section class="page" id="page-library">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Content · 靈感庫</div>
+          <h1 class="page-title">靈感<em>庫</em></h1>
+          <p class="page-desc">驗證過的貼文骨架與開場句式。沒靈感時，從這裡借一個起點。</p>
+        </div>
+      </div>
+      <div class="grid g-3" id="libGrid"></div>
+    </section>
+
+    <!-- ============ RADAR ============ -->
+    <section class="page" id="page-radar">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Patrol · 海巡雷達</div>
+          <h1 class="page-title">海巡<em>雷達</em></h1>
+          <p class="page-desc">依你設定的關鍵字，潮汐持續巡弋值得回應的貼文，並備妥貼合語氣的草稿，由你定奪。</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="btn" id="patrolToggle" onclick="togglePatrol()"><span class="dot" style="background:var(--success)"></span>巡弋中</button>
+          <button class="btn btn-teal" onclick="scanNow()"><svg viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg>立即掃描</button>
+        </div>
+      </div>
+
+      <div class="grid g-4" style="margin-bottom:24px">
+        <div class="stat"><div class="stat-label">命中貼文</div><div class="stat-value" id="rdHits">0</div><div class="stat-delta muted">待處理</div></div>
+        <div class="stat teal"><div class="stat-label">今日已互動</div><div class="stat-value" id="rdDone">38</div><div class="stat-delta muted">配額 60</div></div>
+        <div class="stat"><div class="stat-label">平均相關分</div><div class="stat-value">82<span class="unit">%</span></div><div class="stat-delta up">高品質目標</div></div>
+        <div class="stat teal"><div class="stat-label">下次掃描</div><div class="stat-value" id="rdNext">04<span class="unit">:32</span></div><div class="stat-delta muted">間隔 8 分</div></div>
+      </div>
+
+      <div class="card" style="padding:18px 22px;margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <span class="muted" style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase">篩選</span>
+        <div class="seg" id="rdFilter">
+          <button class="active" data-f="all">全部</button>
+          <button data-f="high">高相關</button>
+          <button data-f="question">提問類</button>
+        </div>
+        <span class="muted" style="font-size:12px;margin-left:auto">每筆互動皆需你親自核可 — 安全且真實</span>
+      </div>
+
+      <div id="radarFeed"></div>
+    </section>
+
+    <!-- ============ MONITORS ============ -->
+    <section class="page" id="page-monitors">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Patrol · 關鍵字監測</div>
+          <h1 class="page-title">關鍵字<em>監測</em></h1>
+          <p class="page-desc">告訴潮汐你在意的話題。它會在對的貼文出現時，第一時間捎來訊號。</p>
+        </div>
+      </div>
+
+      <div class="grid g-2">
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">監測詞</div><div class="card-sub">命中即進入雷達</div></div></div>
+          <div style="display:flex;gap:8px;margin-bottom:18px">
+            <input class="field-input" id="kwInput" placeholder="輸入關鍵字或 #標籤，按 Enter" onkeydown="if(event.key==='Enter')addKeyword()">
+            <button class="btn btn-primary btn-sm" onclick="addKeyword()">加入</button>
+          </div>
+          <div id="kwList" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">排除詞</div><div class="card-sub">含這些字的貼文自動略過</div></div></div>
+          <div style="display:flex;gap:8px;margin-bottom:18px">
+            <input class="field-input" id="exInput" placeholder="例如：徵才、抽獎、業配" onkeydown="if(event.key==='Enter')addExclude()">
+            <button class="btn btn-sm" onclick="addExclude()">加入</button>
+          </div>
+          <div id="exList" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><div class="card-title">目標條件</div><div class="card-sub">只巡弋值得經營的對話</div></div></div>
+        <div class="grid g-3">
+          <div class="field"><label class="field-label">最低相關分</label><input type="range" min="40" max="95" value="70" id="cfgScore" oninput="cfgEcho()"><div class="muted" style="font-size:12px;margin-top:6px"><span id="echoScore">70</span> % 以上才入列</div></div>
+          <div class="field"><label class="field-label">貼文時效</label><select class="field-select" id="cfgAge"><option>近 1 小時</option><option selected>近 6 小時</option><option>近 24 小時</option></select></div>
+          <div class="field"><label class="field-label">作者追蹤數</label><select class="field-select" id="cfgFollowers"><option>不限</option><option selected>100 – 50,000</option><option>500 以上</option></select></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCRIPTS ============ -->
+    <section class="page" id="page-scripts">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Patrol · 互動腳本</div>
+          <h1 class="page-title">互動<em>腳本</em></h1>
+          <p class="page-desc">預先寫好幾種語氣的回覆骨架。潮汐依貼文內容挑選、填空，再由你過目送出。</p>
+        </div>
+        <button class="btn btn-primary" onclick="addScript()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新增腳本</button>
+      </div>
+
+      <div class="card" style="padding:18px 22px;margin-bottom:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <span class="muted" style="font-size:12px">可用變數：</span>
+        <span class="tag">{{作者}}</span><span class="tag">{{主題}}</span><span class="tag">{{我的觀點}}</span>
+        <span class="muted" style="font-size:12px;margin-left:auto">真誠、具體、不複製貼上 — 這是長久經營的關鍵</span>
+      </div>
+
+      <div id="scriptList"></div>
+    </section>
+
+    <!-- ============ ANALYTICS ============ -->
+    <section class="page" id="page-analytics">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Growth · 數據分析</div>
+          <h1 class="page-title">數據<em>分析</em></h1>
+          <p class="page-desc">哪些內容真正帶來成長、哪個時段最有迴響。讓數字替你的直覺背書。</p>
+        </div>
+        <div class="seg"><button class="active">近 30 日</button><button>近 90 日</button></div>
+      </div>
+
+      <div class="grid g-4" style="margin-bottom:24px">
+        <div class="stat"><div class="stat-label">淨增追蹤</div><div class="stat-value">+1,284</div><div class="stat-delta up">▲ 23%</div></div>
+        <div class="stat teal"><div class="stat-label">平均互動率</div><div class="stat-value">6.8<span class="unit">%</span></div><div class="stat-delta up">高於同類 2.1×</div></div>
+        <div class="stat"><div class="stat-label">海巡帶入追蹤</div><div class="stat-value">412</div><div class="stat-delta up">佔淨增 32%</div></div>
+        <div class="stat teal"><div class="stat-label">最佳發文時段</div><div class="stat-value">21<span class="unit">:00</span></div><div class="stat-delta muted">週四最高</div></div>
+      </div>
+
+      <div class="grid g-2">
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">每日觸及</div><div class="card-sub">近 30 日</div></div></div>
+          <div id="reachChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">時段熱力</div><div class="card-sub">互動率 · 平均</div></div></div>
+          <div id="heatmap"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><div class="card-title">表現最佳貼文</div><div class="card-sub">依互動排序</div></div></div>
+        <table class="data-table">
+          <thead><tr><th>貼文</th><th>觸及</th><th>互動</th><th>互動率</th><th>新追蹤</th></tr></thead>
+          <tbody id="topPosts"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ ACCOUNTS ============ -->
+    <section class="page" id="page-accounts">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Growth · 帳號管理</div>
+          <h1 class="page-title">帳號<em>管理</em></h1>
+          <p class="page-desc">集中管理多個 Threads 帳號的連線、配額與經營策略。</p>
+        </div>
+        <button class="btn btn-primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>連結帳號</button>
+      </div>
+      <div class="grid g-2" id="acctGrid"></div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="page" id="page-settings">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Safety · 安全 · 設定</div>
+          <h1 class="page-title">安全與<em>節律</em></h1>
+          <p class="page-desc">帳號安全永遠優先。潮汐以擬人的節律運作 — 慢、穩、像真人，才走得長遠。</p>
+        </div>
+      </div>
+
+      <div class="grid g-2">
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">每日配額</div><div class="card-sub">擬真上限 · 避免異常行為</div></div></div>
+          <div class="field"><label class="field-label">每日海巡互動上限 · <span id="echoQ1">60</span></label><input type="range" min="10" max="150" value="60" oninput="document.getElementById('echoQ1').textContent=this.value"></div>
+          <div class="field"><label class="field-label">每日新追蹤上限 · <span id="echoQ2">40</span></label><input type="range" min="5" max="100" value="40" oninput="document.getElementById('echoQ2').textContent=this.value"></div>
+          <div class="field"><label class="field-label">動作間隔 · <span id="echoQ3">45</span> – 120 秒（隨機）</label><input type="range" min="20" max="180" value="45" oninput="document.getElementById('echoQ3').textContent=this.value"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">運作時段</div><div class="card-sub">模擬人類作息</div></div></div>
+          <div class="field-row">
+            <div class="field"><label class="field-label">起始</label><input type="time" class="field-input" value="09:00"></div>
+            <div class="field"><label class="field-label">結束</label><input type="time" class="field-input" value="23:30"></div>
+          </div>
+          <div class="hr"></div>
+          <div id="settingToggles"></div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(196,90,77,0.2)">
+        <div class="card-head"><div><div class="card-title" style="color:var(--warning)">使用須知</div><div class="card-sub">負責任的自動化</div></div></div>
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.8">
+          潮汐定位為「輔助」而非「代理」。海巡的每一則回覆都保留人工核可關卡，自動化發文亦遵循
+          Threads 官方 API 與平台規範。請避免大量複製貼上、機械式洗版或購買假帳號 —
+          這些行為短期或許有效，長期將傷害帳號與品牌信任。<br><br>
+          <span style="color:var(--accent-dim)">真誠、節律、持續，是這套工具真正想替你守住的事。</span>
+        </p>
+        <label style="display:flex;align-items:center;gap:10px;margin-top:18px;font-size:13px;color:var(--text-secondary);cursor:pointer">
+          <span class="switch"><input type="checkbox" checked><span class="track"><span class="knob"></span></span></span>
+          我已理解並同意以負責任的方式使用
+        </label>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast-host" id="toastHost"></div>
+
+<script>
+/* ---------- storage ---------- */
+const DB = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem('tidal_'+k)) ?? d; } catch(e){ return d; } },
+  set(k, v){ localStorage.setItem('tidal_'+k, JSON.stringify(v)); }
+};
+const uid = () => Math.random().toString(36).slice(2,9);
+
+let queue    = DB.get('queue', []);
+let keywords = DB.get('keywords', ['手作','陶器','選物','質感生活','小店日常']);
+let excludes = DB.get('excludes', ['徵才','抽獎','業配']);
+let scripts  = DB.get('scripts', [
+  { id:uid(), name:'共鳴 · 同好回應', tone:'溫暖', text:'這個我超有感！{{主題}}真的需要慢慢養。你平常都怎麼開始的呢？' },
+  { id:uid(), name:'提問 · 引導對話', tone:'好奇', text:'好喜歡 {{作者}} 的觀點 🤍 想請問你會推薦新手從哪一步入門{{主題}}嗎？' },
+  { id:uid(), name:'價值 · 補充乾貨', tone:'專業', text:'補充一個小心得：{{我的觀點}}。一起在 {{主題}} 這條路上慢慢走～' }
+]);
+const save = () => { DB.set('queue',queue); DB.set('keywords',keywords); DB.set('excludes',excludes); DB.set('scripts',scripts); };
+
+/* ---------- toast ---------- */
+function toast(msg, kind){
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind==='teal'?' teal':'');
+  el.textContent = msg;
+  document.getElementById('toastHost').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateX(30px)'; el.style.transition='all .3s'; setTimeout(()=>el.remove(),300); }, 2600);
+}
+
+/* ---------- nav ---------- */
+function go(page){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.page===page));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.id==='page-'+page));
+  document.querySelector('.main').scrollTo(0,0); window.scrollTo(0,0);
+  if(page==='calendar') renderCalendar();
+  if(page==='radar') renderRadar();
+}
+document.querySelectorAll('.nav-item').forEach(n=> n.addEventListener('click', ()=>go(n.dataset.page)) );
+
+/* ---------- charts (hand-drawn SVG) ---------- */
+function lineChart(data, opts={}){
+  const w=opts.w||560, h=opts.h||210, pad=opts.pad||14;
+  const max=Math.max(...data)*1.08, min=Math.min(...data)*0.94;
+  const x=i=> pad + i*(w-pad*2)/(data.length-1);
+  const y=v=> h-pad - (v-min)/(max-min)*(h-pad*2);
+  let path='', area='';
+  data.forEach((v,i)=>{ const px=x(i).toFixed(1), py=y(v).toFixed(1); path+=(i?'L':'M')+px+' '+py+' '; });
+  area = path + `L${x(data.length-1).toFixed(1)} ${h-pad} L${x(0).toFixed(1)} ${h-pad} Z`;
+  const col=opts.color||'var(--accent)';
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block">
+    <defs><linearGradient id="${opts.id}" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="${col}" stop-opacity="0.22"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="${area}" fill="url(#${opts.id})"/>
+    <path d="${path}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${x(data.length-1).toFixed(1)}" cy="${y(data[data.length-1]).toFixed(1)}" r="3.5" fill="${col}"/>
+  </svg>`;
+}
+function genSeries(n, base, step, noise){ let v=base, a=[]; for(let i=0;i<n;i++){ v+=step+(Math.random()-0.4)*noise; a.push(Math.round(v)); } return a; }
+
+/* ---------- overview ---------- */
+function renderOverview(){
+  document.getElementById('growthChart').innerHTML = lineChart(genSeries(30,11500,45,120), {id:'g1', color:'var(--accent)'});
+  const events = [
+    {t:'已發布', d:'《陶土與時間》觸及 4,200，互動率 8.1%', time:'12 分鐘前', ic:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>'},
+    {t:'海巡', d:'回覆 <b>@maker.lin</b> 的手作提問', time:'34 分鐘前', ic:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'},
+    {t:'新追蹤', d:'今日 +218，海巡帶入 <b>71</b>', time:'1 小時前', ic:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/>'},
+    {t:'排程', d:'明日 21:00《選物的標準》已就緒', time:'2 小時前', ic:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'},
+  ];
+  document.getElementById('ovTimeline').innerHTML = events.map(e=>`
+    <div class="tl-item"><div class="tl-icon"><svg viewBox="0 0 24 24">${e.ic}</svg></div>
+    <div class="tl-body"><div class="tl-txt">${e.d}</div><div class="tl-time">${e.t} · ${e.time}</div></div></div>`).join('');
+  renderOvNext(); renderQuotas();
+  document.getElementById('ovQueue').textContent = queue.length;
+}
+function renderOvNext(){
+  const el=document.getElementById('ovNext');
+  const next=[...queue].sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time))[0];
+  if(!next){ el.innerHTML = emptyState('排程佇列是空的','到撰寫頁安排第一則貼文','composer'); return; }
+  el.innerHTML = `<div style="font-family:var(--display);font-style:italic;font-size:15px;color:var(--accent);margin-bottom:8px">${next.date} · ${next.time}</div>
+    <div style="font-size:14px;line-height:1.7;color:var(--text-primary)">${esc(next.text).slice(0,160)}${next.text.length>160?'…':''}</div>
+    <div style="margin-top:12px"><span class="badge badge-gold"><span class="dot"></span>已排程</span></div>`;
+}
+function renderQuotas(){
+  const q=[ {l:'海巡互動',v:38,m:60}, {l:'新追蹤',v:24,m:40}, {l:'貼文',v:1,m:3} ];
+  document.getElementById('ovQuotas').innerHTML = q.map(x=>`
+    <div style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:2px">
+      <span>${x.l}</span><span class="muted">${x.v} / ${x.m}</span></div>
+      <div class="quota-bar"><div class="quota-fill" style="width:${x.v/x.m*100}%"></div></div></div>`).join('');
+}
+function emptyState(t,s,page){ return `<div class="empty-state"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  <div class="t">${t}</div><div style="font-size:12px;margin-bottom:14px">${s}</div>${page?`<button class="btn btn-sm" onclick="go('${page}')">前往</button>`:''}</div>`; }
+function esc(s){ return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+/* ---------- composer ---------- */
+function updatePreview(){
+  const t=document.getElementById('composeText').value;
+  const c=t.length, cc=document.getElementById('charCount');
+  cc.textContent=c+' / 500';
+  cc.className='counter'+(c>500?' over':c>440?' warn':'');
+  const pv=document.getElementById('pvBody');
+  pv.innerHTML = t ? esc(t).replace(/(#[^\s#]+)/g,'<span style="color:var(--teal)">$1</span>') : '<span class="ph">貼文預覽會顯示在這裡…</span>';
+}
+function insertSnippet(type){
+  const ta=document.getElementById('composeText');
+  const map={ hook:'你有沒有想過，', cta:'\n\n👇 留言告訴我你的想法。', tags:'\n\n#手作 #質感生活 #選物' };
+  ta.value += map[type]; updatePreview(); ta.focus();
+}
+function aiPolish(){
+  const ta=document.getElementById('composeText');
+  if(!ta.value.trim()){ toast('先寫點什麼，再讓潮汐潤稿'); return; }
+  toast('潮汐已優化語氣與斷句 ✶','teal');
+  ta.value = ta.value.trim().replace(/。/g,'。\n').replace(/\n{3,}/g,'\n\n');
+  updatePreview();
+}
+function addToQueue(){
+  const text=document.getElementById('composeText').value.trim();
+  const date=document.getElementById('composeDate').value;
+  const time=document.getElementById('composeTime').value;
+  if(!text){ toast('內文不可為空'); return; }
+  if(text.length>500){ toast('超過 500 字上限'); return; }
+  if(!date){ toast('請選擇發布日期'); return; }
+  queue.push({ id:uid(), text, date, time, acct:document.getElementById('composeAcct').value }); save();
+  document.getElementById('composeText').value=''; updatePreview();
+  renderQueue(); toast('已加入排程 · '+date+' '+time,'teal');
+}
+function saveDraft(){ toast('已存為草稿'); }
+function renderQueue(){
+  const el=document.getElementById('queueList');
+  if(!queue.length){ el.innerHTML=emptyState('尚無排程','撰寫並加入第一則貼文'); document.getElementById('ovQueue')&&(document.getElementById('ovQueue').textContent=0); return; }
+  const sorted=[...queue].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  el.innerHTML = `<table class="data-table"><thead><tr><th>時間</th><th>內文</th><th>帳號</th><th></th></tr></thead><tbody>${
+    sorted.map(q=>`<tr>
+      <td style="white-space:nowrap"><span style="font-family:var(--display);font-style:italic;color:var(--accent)">${q.date}</span><br><span class="muted" style="font-size:12px">${q.time}</span></td>
+      <td>${esc(q.text).slice(0,90)}${q.text.length>90?'…':''}</td>
+      <td class="muted" style="font-size:12px">${q.acct.split('·')[0]}</td>
+      <td style="text-align:right"><button class="btn btn-sm btn-danger" onclick="delQueue('${q.id}')">移除</button></td>
+    </tr>`).join('')}</tbody></table>`;
+  document.getElementById('ovQueue')&&(document.getElementById('ovQueue').textContent=queue.length);
+}
+function delQueue(id){ queue=queue.filter(q=>q.id!==id); save(); renderQueue(); renderOvNext&&renderOvNext(); toast('已移除排程'); }
+
+/* ---------- calendar ---------- */
+let calDate=new Date();
+function calNav(d){ calDate.setMonth(calDate.getMonth()+d); renderCalendar(); }
+function renderCalendar(){
+  const y=calDate.getFullYear(), m=calDate.getMonth();
+  document.getElementById('calLabel').textContent = `${y} · ${['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'][m]}`;
+  const first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  const today=new Date(); const isThisMonth = today.getFullYear()===y && today.getMonth()===m;
+  let html=['日','一','二','三','四','五','六'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  for(let i=0;i<first;i++) html+='<div class="cal-cell empty"></div>';
+  for(let d=1;d<=days;d++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const posts=queue.filter(q=>q.date===ds);
+    html+=`<div class="cal-cell ${isThisMonth&&today.getDate()===d?'today':''}"><div class="cal-date">${d}</div>${
+      posts.map(p=>`<div class="cal-post" title="${esc(p.text)}">${p.time} ${esc(p.text).slice(0,8)}</div>`).join('')}</div>`;
+  }
+  document.getElementById('calGrid').innerHTML=html;
+}
+
+/* ---------- library ---------- */
+const LIB=[
+  {tag:'開場鉤子',title:'反直覺開場',desc:'「大家都說 X，但我發現其實是 Y。」用一個小衝突抓住注意力。',ex:'大家都說做手作要趁年輕，但我 35 歲才開始捏第一個碗。'},
+  {tag:'故事',title:'微小瞬間',desc:'從一個具體場景切入，讓讀者身歷其境，再帶出觀點。',ex:'清晨六點，窯還溫著。我蹲在門口喝第一口咖啡的那一刻——'},
+  {tag:'提問',title:'二選一投票',desc:'低門檻互動，留言區自然熱絡，演算法也偏好。',ex:'手沖咖啡，你是「儀式感派」還是「快狠準派」？'},
+  {tag:'清單',title:'三個我才知道',desc:'用「3 件事」結構打包乾貨，易讀、易存、易分享。',ex:'做選物店三年，我才懂的 3 件事：① …'},
+  {tag:'觀點',title:'立場宣言',desc:'明確表態能篩出同溫層、提高轉發。語氣堅定但留討論空間。',ex:'我不相信「便宜又好」。好東西，本來就該有它的價格。'},
+  {tag:'幕後',title:'過程揭露',desc:'分享失敗或卡關，比展示成果更容易引起共鳴與信任。',ex:'這批杯子全裂了。但我想跟你說說，為什麼我還是很開心。'},
+];
+function renderLibrary(){
+  document.getElementById('libGrid').innerHTML = LIB.map(l=>`
+    <div class="card" style="margin:0;cursor:pointer" onclick="useTemplate(\`${l.ex.replace(/`/g,'')}\`)">
+      <div class="badge badge-teal" style="margin-bottom:14px">${l.tag}</div>
+      <div class="card-title" style="font-size:18px;margin-bottom:8px">${l.title}</div>
+      <div style="font-size:13px;color:var(--text-secondary);line-height:1.7;margin-bottom:16px">${l.desc}</div>
+      <div style="font-size:12.5px;color:var(--text-tertiary);font-style:italic;border-left:2px solid var(--border-strong);padding-left:12px;line-height:1.6">${l.ex}</div>
+      <div style="margin-top:16px;font-size:11px;letter-spacing:0.1em;color:var(--accent);text-transform:uppercase">套用此骨架 →</div>
+    </div>`).join('');
+}
+function useTemplate(ex){ document.getElementById('composeText').value=ex; go('composer'); updatePreview(); toast('已套用至撰寫區','teal'); }
+
+/* ---------- radar ---------- */
+let patrolOn=true, radarFilter='all';
+const SAMPLE_AUTHORS=['林小器','陶人誌','晨光選物','日子手帖','一只生活','木與土','慢城咖啡','器物之間'];
+const SAMPLE_POSTS=[
+  {text:'最近好想開始學手作陶器，但完全不知道從哪入門，有推薦的新手課程嗎？',kw:'手作',type:'question',score:91},
+  {text:'分享今天剛收到的選物，這種有溫度的質感生活真的會讓人上癮…',kw:'選物',type:'high',score:86},
+  {text:'質感生活不是花錢買貴的東西，而是好好對待每天用的物件。',kw:'質感生活',type:'high',score:88},
+  {text:'有人也覺得手沖咖啡的儀式感是一天最療癒的時刻嗎？',kw:'小店日常',type:'question',score:79},
+  {text:'小店日常：今天遇到一位客人，為了一個杯子聊了半小時，這就是開店的意義吧。',kw:'小店日常',type:'high',score:84},
+  {text:'想找台北有質感的陶器選物店，大家有口袋名單嗎？求推薦🙏',kw:'陶器',type:'question',score:90},
+];
+let radarData=[];
+function buildRadar(){
+  radarData = SAMPLE_POSTS.map(p=>({
+    id:uid(), author:SAMPLE_AUTHORS[Math.floor(Math.random()*SAMPLE_AUTHORS.length)],
+    ago:Math.floor(Math.random()*55)+3, followers:(Math.floor(Math.random()*40)+2)+'.'+Math.floor(Math.random()*9)+'k',
+    ...p, reply:pickReply(p)
+  }));
+}
+function pickReply(p){
+  const s=scripts[Math.floor(Math.random()*scripts.length)];
+  return s.text.replace('{{作者}}','你').replace('{{主題}}',p.kw).replace('{{我的觀點}}','從一個喜歡的器物開始最不會累');
+}
+function renderRadar(){
+  if(!radarData.length) buildRadar();
+  const feed=document.getElementById('radarFeed');
+  let list=radarData;
+  if(radarFilter==='high') list=list.filter(r=>r.type==='high'||r.score>=88);
+  if(radarFilter==='question') list=list.filter(r=>r.type==='question');
+  document.getElementById('rdHits').textContent=radarData.length;
+  if(!list.length){ feed.innerHTML=emptyState('目前沒有符合的貼文','調整篩選或點擊立即掃描'); return; }
+  feed.innerHTML = list.map(r=>{
+    const hl=esc(r.text).replace(new RegExp('('+r.kw+')'),'<mark>$1</mark>');
+    return `<div class="radar-item" id="r-${r.id}">
+      <div class="ri-top">
+        <div class="ri-av">${r.author[0]}</div>
+        <div><div class="ri-name">${r.author}</div><div class="ri-meta">${r.followers} 追蹤 · ${r.ago} 分鐘前</div></div>
+        <div class="ri-score"><div class="v">${r.score}</div><div class="l">相關分</div></div>
+      </div>
+      <div class="ri-text">${hl}</div>
+      <div class="ri-reply"><span class="lab">潮汐建議回覆 · 可編輯</span><span contenteditable="true" style="outline:none">${esc(r.reply)}</span></div>
+      <div class="ri-actions">
+        <button class="btn btn-sm btn-teal" onclick="engage('${r.id}','回覆')"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>核可回覆</button>
+        <button class="btn btn-sm" onclick="engage('${r.id}','按讚')">按讚</button>
+        <button class="btn btn-sm" onclick="engage('${r.id}','追蹤')">追蹤</button>
+        <button class="btn btn-sm btn-ghost" onclick="skip('${r.id}')" style="margin-left:auto">略過</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+document.getElementById('rdFilter').addEventListener('click',e=>{
+  if(e.target.dataset.f){ radarFilter=e.target.dataset.f;
+    document.querySelectorAll('#rdFilter button').forEach(b=>b.classList.toggle('active',b===e.target)); renderRadar(); }
+});
+function engage(id,action){
+  const el=document.getElementById('r-'+id); if(el){ el.classList.add('gone'); setTimeout(()=>{ radarData=radarData.filter(r=>r.id!==id); renderRadar(); },400); }
+  const done=document.getElementById('rdDone'); done.textContent=Math.min(60,+done.textContent+1);
+  toast('已'+action+' · 動作排入安全節律佇列','teal');
+}
+function skip(id){ const el=document.getElementById('r-'+id); if(el){ el.classList.add('gone'); setTimeout(()=>{ radarData=radarData.filter(r=>r.id!==id); renderRadar(); },400); } }
+function togglePatrol(){
+  patrolOn=!patrolOn;
+  document.getElementById('patrolToggle').innerHTML = patrolOn
+    ? '<span class="dot" style="background:var(--success)"></span>巡弋中'
+    : '<span class="dot" style="background:var(--text-tertiary)"></span>已暫停';
+  toast(patrolOn?'海巡已啟動':'海巡已暫停');
+}
+function scanNow(){ buildRadar(); renderRadar(); toast('掃描完成 · 命中 '+radarData.length+' 則','teal'); }
+
+/* ---------- monitors ---------- */
+function renderKeywords(){
+  document.getElementById('kwList').innerHTML = keywords.map((k,i)=>`<span class="tag"><span class="dot" style="background:var(--accent)"></span>${esc(k)}<span class="x" onclick="delKw(${i})">×</span></span>`).join('')
+    + `<button class="pill-add" onclick="document.getElementById('kwInput').focus()">＋ 新增</button>`;
+  document.getElementById('exList').innerHTML = excludes.map((k,i)=>`<span class="tag">${esc(k)}<span class="x" onclick="delEx(${i})">×</span></span>`).join('')
+    + `<button class="pill-add" onclick="document.getElementById('exInput').focus()">＋ 新增</button>`;
+}
+function addKeyword(){ const v=document.getElementById('kwInput').value.trim(); if(!v)return; if(!keywords.includes(v))keywords.push(v); document.getElementById('kwInput').value=''; save(); renderKeywords(); toast('已加入監測詞','teal'); }
+function delKw(i){ keywords.splice(i,1); save(); renderKeywords(); }
+function addExclude(){ const v=document.getElementById('exInput').value.trim(); if(!v)return; if(!excludes.includes(v))excludes.push(v); document.getElementById('exInput').value=''; save(); renderKeywords(); }
+function delEx(i){ excludes.splice(i,1); save(); renderKeywords(); }
+function cfgEcho(){ document.getElementById('echoScore').textContent=document.getElementById('cfgScore').value; }
+
+/* ---------- scripts ---------- */
+function renderScripts(){
+  const el=document.getElementById('scriptList');
+  el.innerHTML = scripts.map(s=>`
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head" style="margin-bottom:18px;padding-bottom:14px">
+        <div style="flex:1">
+          <input class="field-input" style="font-family:var(--serif);font-size:16px;background:transparent;border-color:transparent;padding:4px 0" value="${esc(s.name)}" onchange="editScript('${s.id}','name',this.value)">
+          <span class="badge badge-gold" style="margin-top:6px">語氣 · ${esc(s.tone)}</span>
+        </div>
+        <button class="btn btn-sm btn-danger" onclick="delScript('${s.id}')">刪除</button>
+      </div>
+      <textarea class="field-textarea" style="min-height:80px" onchange="editScript('${s.id}','text',this.value)">${esc(s.text)}</textarea>
+    </div>`).join('');
+}
+function addScript(){ scripts.unshift({id:uid(),name:'新腳本',tone:'自訂',text:'嗨 {{作者}}，關於 {{主題}}，我想說…'}); save(); renderScripts(); toast('已新增腳本','teal'); }
+function editScript(id,f,v){ const s=scripts.find(x=>x.id===id); if(s){ s[f]=v; save(); } }
+function delScript(id){ scripts=scripts.filter(s=>s.id!==id); save(); renderScripts(); toast('已刪除腳本'); }
+
+/* ---------- analytics ---------- */
+function renderAnalytics(){
+  document.getElementById('reachChart').innerHTML = lineChart(genSeries(30,2400,30,900), {id:'a1', color:'var(--teal)'});
+  // heatmap
+  const hours=['06','09','12','15','18','21'], days=['一','二','三','四','五','六','日'];
+  let hm='<div style="display:grid;grid-template-columns:auto repeat(6,1fr);gap:5px;align-items:center">';
+  hm+='<div></div>'+hours.map(h=>`<div style="font-size:10px;color:var(--text-tertiary);text-align:center">${h}</div>`).join('');
+  days.forEach(d=>{ hm+=`<div style="font-size:11px;color:var(--text-tertiary);padding-right:6px">${d}</div>`;
+    hours.forEach(()=>{ const v=Math.random(); hm+=`<div title="${(v*10).toFixed(1)}%" style="aspect-ratio:1.6;border-radius:4px;background:rgba(201,168,76,${(0.08+v*0.7).toFixed(2)})"></div>`; });
+  });
+  hm+='</div>';
+  document.getElementById('heatmap').innerHTML=hm;
+  const tp=[
+    {t:'《陶土與時間》',r:'18.2k',e:'1,480',er:'8.1%',f:'+96'},
+    {t:'手沖：儀式 vs 快狠準',r:'14.7k',e:'2,210',er:'15.0%',f:'+71'},
+    {t:'選物店三年才懂的 3 件事',r:'12.1k',e:'905',er:'7.5%',f:'+58'},
+    {t:'這批杯子全裂了',r:'9.8k',e:'1,120',er:'11.4%',f:'+44'},
+  ];
+  document.getElementById('topPosts').innerHTML = tp.map(p=>`<tr>
+    <td style="font-family:var(--serif)">${p.t}</td><td>${p.r}</td><td>${p.e}</td>
+    <td><span class="badge badge-green"><span class="dot"></span>${p.er}</span></td><td class="up">${p.f}</td></tr>`).join('');
+}
+
+/* ---------- accounts ---------- */
+const ACCTS=[
+  {name:'霽月手作',handle:'@jiyue.studio',f:'12,840',init:'霽',status:'連線中',ok:true,role:'主力 · 品牌',quota:'60/日'},
+  {name:'潮汐日誌',handle:'@tidal.daily',f:'3,210',init:'潮',status:'連線中',ok:true,role:'分號 · 內容',quota:'40/日'},
+];
+function renderAccounts(){
+  document.getElementById('acctGrid').innerHTML = ACCTS.map(a=>`
+    <div class="card" style="margin:0">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+        <div class="acct-av" style="width:48px;height:48px;font-size:22px">${a.init}</div>
+        <div style="flex:1"><div style="font-size:16px;font-weight:500">${a.name}</div><div class="muted" style="font-size:12px">${a.handle}</div></div>
+        <span class="badge ${a.ok?'badge-green':'badge-red'}"><span class="dot"></span>${a.status}</span>
+      </div>
+      <div class="grid g-3" style="gap:12px;margin-bottom:18px">
+        <div><div class="muted" style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase">追蹤者</div><div style="font-family:var(--display);font-style:italic;font-size:24px;color:var(--accent)">${a.f}</div></div>
+        <div><div class="muted" style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase">角色</div><div style="font-size:13px;margin-top:6px">${a.role}</div></div>
+        <div><div class="muted" style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase">海巡配額</div><div style="font-size:13px;margin-top:6px">${a.quota}</div></div>
+      </div>
+      <div style="display:flex;gap:10px"><button class="btn btn-sm">設定策略</button><button class="btn btn-sm btn-ghost">中斷連線</button></div>
+    </div>`).join('');
+}
+
+/* ---------- settings toggles ---------- */
+function renderSettingToggles(){
+  const items=[ ['夜間靜音','22:00 後不主動互動',true],['週末降速','假日減半配額',false],['情緒過濾','跳過爭議/負面貼文',true],['人工核可','所有回覆送出前需確認',true] ];
+  document.getElementById('settingToggles').innerHTML = items.map((it,i)=>`
+    <label style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer">
+      <span class="switch"><input type="checkbox" ${it[2]?'checked':''}><span class="track"><span class="knob"></span></span></span>
+      <span style="flex:1"><span style="font-size:14px">${it[0]}</span><br><span class="muted" style="font-size:12px">${it[1]}</span></span>
+    </label>`).join('');
+}
+
+/* ---------- init ---------- */
+(function init(){
+  document.getElementById('composeDate').valueAsDate = new Date(Date.now()+86400000);
+  updatePreview(); renderOverview(); renderQueue(); renderLibrary();
+  renderKeywords(); renderScripts(); renderAnalytics(); renderAccounts(); renderSettingToggles();
+  buildRadar();
+  // live clock for next scan
+  setInterval(()=>{ const el=document.getElementById('rdNext'); if(!el)return;
+    let [m,s]=el.textContent.replace(/<[^>]+>/g,':').split(':').map(Number);
+    s--; if(s<0){s=59;m--;} if(m<0){m=7;s=59; if(patrolOn){ buildRadar(); if(document.getElementById('page-radar').classList.contains('active')) renderRadar(); }}
+    el.innerHTML = String(m).padStart(2,'0')+'<span class="unit">:'+String(s).padStart(2,'0')+'</span>';
+  },1000);
+})();
+</script>
+</body>
+</html>
