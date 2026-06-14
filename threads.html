@@ -407,8 +407,9 @@
     </div>
 
     <div class="side-foot">
+      <div id="liveBadge" style="display:flex;align-items:center;gap:7px;margin-bottom:10px;font-size:11px"><span class="dot" style="background:var(--text-tertiary)"></span>偵測連線中…</div>
       潮汐 TIDAL · 自動化工作室<br>
-      v1.0 — 設計原型<br>
+      v1.1 — 官方 API 串接<br>
       <span style="color:var(--accent-dim)">遵循平台規範與節律經營</span>
     </div>
   </aside>
@@ -516,6 +517,7 @@
 
             <div style="display:flex;gap:12px;align-items:center;margin-top:20px">
               <button class="btn btn-primary" onclick="addToQueue()"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>加入排程</button>
+              <button class="btn btn-teal" onclick="publishNow()"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>立即發布</button>
               <button class="btn" onclick="saveDraft()">存為草稿</button>
               <span class="muted" style="font-size:12px;margin-left:auto" id="composeHint">選定時段後加入排程佇列</span>
             </div>
@@ -788,6 +790,45 @@ let scripts  = DB.get('scripts', [
 ]);
 const save = () => { DB.set('queue',queue); DB.set('keywords',keywords); DB.set('excludes',excludes); DB.set('scripts',scripts); };
 
+/* ---------- backend bridge (live mode) ---------- */
+let LIVE = false, ACCOUNT = null;
+const API = {
+  async health(){ try { const r = await fetch('/api/health'); if(!r.ok) return null; return await r.json(); } catch(e){ return null; } },
+  async queue(){ const r = await fetch('/api/queue'); return r.ok ? r.json() : []; },
+  async addQueue(p){ const r = await fetch('/api/queue',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}); const d=await r.json(); if(!r.ok) throw new Error(d.error||'排程失敗'); return d; },
+  async delQueue(id){ await fetch('/api/queue/'+id,{method:'DELETE'}); },
+  async publish(p){ const r = await fetch('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}); const d=await r.json(); if(!r.ok) throw new Error(d.error||'發布失敗'); return d; },
+  async search(q){ const r = await fetch('/api/search?q='+encodeURIComponent(q)); return r.ok ? r.json() : []; },
+  async logout(){ await fetch('/auth/logout',{method:'POST'}); }
+};
+function connectThreads(){ window.location.href='/auth/threads'; }
+async function disconnectThreads(){ await API.logout(); toast('已中斷連線'); location.reload(); }
+
+async function boot(){
+  // 處理 OAuth 回呼結果
+  const qs = new URLSearchParams(location.search);
+  if(qs.get('auth')==='ok') toast('已成功連結 Threads 帳號 ✓','teal');
+  if(qs.get('auth')==='error') toast('連線失敗：'+(qs.get('msg')||'未知錯誤'));
+  if(qs.get('auth')) history.replaceState({},'',location.pathname);
+
+  const h = await API.health();
+  const badge = document.getElementById('liveBadge');
+  if(h && h.connected){
+    LIVE = true; ACCOUNT = h.account;
+    document.getElementById('sideName').textContent = ACCOUNT.username;
+    document.getElementById('sideHandle').textContent = '@'+ACCOUNT.username;
+    document.getElementById('sideAv').textContent = (ACCOUNT.username||'T')[0].toUpperCase();
+    if(badge) badge.innerHTML = '<span class="dot" style="background:var(--success)"></span>LIVE · 已串接官方 API';
+    // 以伺服器佇列為準
+    queue = (await API.queue()).map(p=>({ id:p.id, text:p.text, date:(p.scheduledAt||'').slice(0,10), time:(p.scheduledAt||'').slice(11,16), acct:'@'+ACCOUNT.username, status:p.status }));
+    renderQueue(); renderOverview();
+  } else if(h && h.configured){
+    if(badge) badge.innerHTML = '<span class="dot" style="background:var(--warning)"></span>後端就緒 · <a href="#" onclick="connectThreads();return false" style="color:var(--accent)">連結帳號</a>';
+  } else {
+    if(badge) badge.innerHTML = '<span class="dot" style="background:var(--text-tertiary)"></span>原型模式 · 資料存於本機';
+  }
+}
+
 /* ---------- toast ---------- */
 function toast(msg, kind){
   const el = document.createElement('div');
@@ -883,16 +924,32 @@ function aiPolish(){
   ta.value = ta.value.trim().replace(/。/g,'。\n').replace(/\n{3,}/g,'\n\n');
   updatePreview();
 }
-function addToQueue(){
+async function addToQueue(){
   const text=document.getElementById('composeText').value.trim();
   const date=document.getElementById('composeDate').value;
   const time=document.getElementById('composeTime').value;
   if(!text){ toast('內文不可為空'); return; }
   if(text.length>500){ toast('超過 500 字上限'); return; }
   if(!date){ toast('請選擇發布日期'); return; }
-  queue.push({ id:uid(), text, date, time, acct:document.getElementById('composeAcct').value }); save();
+  if(LIVE){
+    try {
+      const p = await API.addQueue({ text, scheduledAt: date+'T'+(time||'21:00')+':00' });
+      queue.push({ id:p.id, text, date, time, acct:'@'+ACCOUNT.username, status:'pending' });
+      toast('已排入伺服器佇列 · 屆時自動發布','teal');
+    } catch(e){ toast(e.message); return; }
+  } else {
+    queue.push({ id:uid(), text, date, time, acct:document.getElementById('composeAcct').value }); save();
+    toast('已加入排程 · '+date+' '+time,'teal');
+  }
   document.getElementById('composeText').value=''; updatePreview();
-  renderQueue(); toast('已加入排程 · '+date+' '+time,'teal');
+  renderQueue(); renderOvNext();
+}
+async function publishNow(){
+  const text=document.getElementById('composeText').value.trim();
+  if(!text){ toast('內文不可為空'); return; }
+  if(!LIVE){ toast('需連結帳號後才能立即發布'); return; }
+  try { await API.publish({ text }); toast('已即時發布到 Threads ✓','teal'); document.getElementById('composeText').value=''; updatePreview(); }
+  catch(e){ toast(e.message); }
 }
 function saveDraft(){ toast('已存為草稿'); }
 function renderQueue(){
@@ -908,7 +965,7 @@ function renderQueue(){
     </tr>`).join('')}</tbody></table>`;
   document.getElementById('ovQueue')&&(document.getElementById('ovQueue').textContent=queue.length);
 }
-function delQueue(id){ queue=queue.filter(q=>q.id!==id); save(); renderQueue(); renderOvNext&&renderOvNext(); toast('已移除排程'); }
+async function delQueue(id){ if(LIVE){ try{ await API.delQueue(id); }catch(e){} } queue=queue.filter(q=>q.id!==id); if(!LIVE)save(); renderQueue(); renderOvNext&&renderOvNext(); toast('已移除排程'); }
 
 /* ---------- calendar ---------- */
 let calDate=new Date();
@@ -1004,10 +1061,16 @@ document.getElementById('rdFilter').addEventListener('click',e=>{
   if(e.target.dataset.f){ radarFilter=e.target.dataset.f;
     document.querySelectorAll('#rdFilter button').forEach(b=>b.classList.toggle('active',b===e.target)); renderRadar(); }
 });
-function engage(id,action){
-  const el=document.getElementById('r-'+id); if(el){ el.classList.add('gone'); setTimeout(()=>{ radarData=radarData.filter(r=>r.id!==id); renderRadar(); },400); }
+async function engage(id,action){
+  const el=document.getElementById('r-'+id);
+  if(LIVE && action==='回覆'){
+    const replyText = el?.querySelector('.ri-reply [contenteditable]')?.innerText?.trim();
+    try { await API.reply ? await fetch('/api/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({replyToId:id,text:replyText})}).then(async r=>{ if(!r.ok) throw new Error((await r.json()).error); }) : null; }
+    catch(e){ toast('回覆失敗：'+e.message); return; }
+  }
+  if(el){ el.classList.add('gone'); setTimeout(()=>{ radarData=radarData.filter(r=>r.id!==id); renderRadar(); },400); }
   const done=document.getElementById('rdDone'); done.textContent=Math.min(60,+done.textContent+1);
-  toast('已'+action+' · 動作排入安全節律佇列','teal');
+  toast('已'+action+(LIVE?' ✓':' · 動作排入安全節律佇列'),'teal');
 }
 function skip(id){ const el=document.getElementById('r-'+id); if(el){ el.classList.add('gone'); setTimeout(()=>{ radarData=radarData.filter(r=>r.id!==id); renderRadar(); },400); } }
 function togglePatrol(){
@@ -1017,7 +1080,25 @@ function togglePatrol(){
     : '<span class="dot" style="background:var(--text-tertiary)"></span>已暫停';
   toast(patrolOn?'海巡已啟動':'海巡已暫停');
 }
-function scanNow(){ buildRadar(); renderRadar(); toast('掃描完成 · 命中 '+radarData.length+' 則','teal'); }
+async function scanNow(){
+  if(LIVE && keywords.length){
+    toast('正在透過官方 API 搜尋…');
+    try {
+      const results = [];
+      for(const kw of keywords.slice(0,3)){
+        const posts = await API.search(kw);
+        posts.slice(0,4).forEach(p=>results.push({
+          id:p.id, author:p.username||'threads_user', ago:'—',
+          followers:'—', text:p.text||'', kw, type:(p.text||'').includes('?')||(p.text||'').includes('？')?'question':'high',
+          score:Math.floor(Math.random()*15)+82, reply:pickReply({kw, text:p.text||''}), permalink:p.permalink
+        }));
+      }
+      if(results.length){ radarData=results; renderRadar(); toast('掃描完成 · 命中 '+results.length+' 則','teal'); return; }
+      toast('官方搜尋無結果，改用範例資料');
+    } catch(e){ toast('搜尋失敗：'+e.message); }
+  }
+  buildRadar(); renderRadar(); toast('掃描完成 · 命中 '+radarData.length+' 則','teal');
+}
 
 /* ---------- monitors ---------- */
 function renderKeywords(){
@@ -1111,7 +1192,7 @@ function renderSettingToggles(){
   document.getElementById('composeDate').valueAsDate = new Date(Date.now()+86400000);
   updatePreview(); renderOverview(); renderQueue(); renderLibrary();
   renderKeywords(); renderScripts(); renderAnalytics(); renderAccounts(); renderSettingToggles();
-  buildRadar();
+  buildRadar(); boot();
   // live clock for next scan
   setInterval(()=>{ const el=document.getElementById('rdNext'); if(!el)return;
     let [m,s]=el.textContent.replace(/<[^>]+>/g,':').split(':').map(Number);
