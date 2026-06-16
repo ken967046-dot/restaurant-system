@@ -41,6 +41,13 @@ for d in foodsafety equipment decor mode; do
   assert_grep "id: '$d'" "領域已涵蓋：$d"
 done
 
+# 4b) Cycle 2：溫度量測記錄 + 營運模式篩選
+assert_grep "function setLoopTemp"   "每日溫度量測 setLoopTemp() 已定義"
+assert_grep "function setLoopMode"   "營運模式篩選 setLoopMode() 已定義"
+assert_grep "loopMode: localStorage" "STATE.loopMode 已持久化"
+assert_grep "Number(fridge) <= 7"    "冷藏量測合格判定 ≤7°C 正確"
+assert_grep "Number(freezer) <= -18" "冷凍量測合格判定 ≤-18°C 正確"
+
 # 5) 法定溫度事實正確（避免迭代中被改錯）
 assert_grep "≤ 7°C"   "冷藏溫度基準 ≤7°C 正確"
 assert_grep "≤ -18°C" "冷凍溫度基準 ≤-18°C 正確"

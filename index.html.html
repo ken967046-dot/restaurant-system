@@ -1553,6 +1553,7 @@ const STATE = {
   meals: JSON.parse(localStorage.getItem('meals') || '{}'),
   complianceData: JSON.parse(localStorage.getItem('complianceData') || '{}'),
   loopData: JSON.parse(localStorage.getItem('loopData') || '{}'),
+  loopMode: localStorage.getItem('loopMode') || 'all',
   contractClauses: JSON.parse(localStorage.getItem('contractClauses') || '{}'),
   shiftPresets: JSON.parse(localStorage.getItem('shiftPresets') || 'null') || [
     { id: 'morning', name: '早班', startTime: '09:00', endTime: '15:00', color: '#8FB89B' },
@@ -7506,12 +7507,12 @@ const LOOP_DOMAINS = [
   {
     id: 'mode', name: '營運模式', en: 'Service Modes',
     items: [
-      { t: '外帶／外送包裝完整，標示品名與保存方式', n: 'GHP 標示' },
-      { t: '外送採保溫（≥60°C）或保冷（≤7°C）配送並控管時間', n: '危險溫度帶' },
-      { t: '內用餐具清洗消毒確實，提供公筷母匙', n: 'GHP' },
-      { t: '線上點餐／外送平台菜單同步標示過敏原與品項', n: '衛福部公告' },
-      { t: '即食食品落實製備至食用之時間溫度管控（2hr／4hr）', n: '時間溫度管理' },
-      { t: '私廚／客製需簽署顧客同意書並告知生食風險', n: '風險告知' },
+      { t: '外帶／外送包裝完整，標示品名與保存方式', n: 'GHP 標示', modes: ['takeout', 'delivery'] },
+      { t: '外送採保溫（≥60°C）或保冷（≤7°C）配送並控管時間', n: '危險溫度帶', modes: ['delivery'] },
+      { t: '內用餐具清洗消毒確實，提供公筷母匙', n: 'GHP', modes: ['dinein'] },
+      { t: '線上點餐／外送平台菜單同步標示過敏原與品項', n: '衛福部公告', modes: ['takeout', 'delivery'] },
+      { t: '即食食品落實製備至食用之時間溫度管控（2hr／4hr）', n: '時間溫度管理', modes: ['dinein', 'takeout', 'delivery'] },
+      { t: '私廚／客製需簽署顧客同意書並告知生食風險', n: '風險告知', modes: ['private'] },
     ],
   },
 ];
@@ -7531,6 +7532,18 @@ function toggleLoopItem(key) {
   localStorage.setItem('loopData', JSON.stringify(STATE.loopData));
   render();
 }
+function setLoopTemp(unit, val) {
+  const dk = getLoopDateKey();
+  if (!STATE.loopData[dk]) STATE.loopData[dk] = {};
+  STATE.loopData[dk]['_temp_' + unit] = val;
+  localStorage.setItem('loopData', JSON.stringify(STATE.loopData));
+  render();
+}
+function setLoopMode(m) {
+  STATE.loopMode = m;
+  localStorage.setItem('loopMode', m);
+  render();
+}
 function clearLoopToday() {
   if (!confirm('確定要清除今日所有勾選紀錄？')) return;
   const dk = getLoopDateKey();
@@ -7547,9 +7560,23 @@ function renderComplianceLoop() {
   const pct = totalItems ? Math.round((doneCount / totalItems) * 100) : 0;
   const passed = pct === 100;
 
+  // 今日溫度量測（冷藏 ≤7°C、冷凍 ≤-18°C）
+  const fridge = done['_temp_fridge'] != null ? done['_temp_fridge'] : '';
+  const freezer = done['_temp_freezer'] != null ? done['_temp_freezer'] : '';
+  const fridgeOk = fridge !== '' && Number(fridge) <= 7;
+  const freezerOk = freezer !== '' && Number(freezer) <= -18;
+  const tempBadge = (val, ok) => val === '' ? '<span class="badge" style="background:var(--bg-tertiary); color:var(--text-tertiary);">未記錄</span>' : (ok ? '<span class="badge" style="background:rgba(107,154,122,0.18); color:var(--success);">✓ 合格</span>' : '<span class="badge" style="background:rgba(196,90,77,0.18); color:var(--danger);">✗ 超標</span>');
+
+  // 營運模式篩選器
+  const MODE_OPTS = [['all', '全部'], ['dinein', '內用'], ['takeout', '外帶'], ['delivery', '外送'], ['private', '私廚']];
+  const modeTabs = MODE_OPTS.map(([m, label]) =>
+    `<button class="btn btn-sm" style="${STATE.loopMode === m ? 'background:var(--accent); color:#0E0E10; border-color:var(--accent);' : ''}" onclick="setLoopMode('${m}')">${label}</button>`
+  ).join('');
+
   const domainCards = LOOP_DOMAINS.map((d, di) => {
     const dDone = d.items.filter((_, i) => done[`${d.id}-${i}`]).length;
     const rows = d.items.map((it, i) => {
+      if (d.id === 'mode' && STATE.loopMode !== 'all' && it.modes && !it.modes.includes(STATE.loopMode)) return '';
       const key = `${d.id}-${i}`;
       const checked = !!done[key];
       return `
@@ -7614,7 +7641,31 @@ function renderComplianceLoop() {
       </div>
     </div>
 
+    <div class="card">
+      <div style="font-size:11px; color:var(--accent); letter-spacing:0.15em; margin-bottom:10px;">— 營運模式篩選（影響「營運模式」檢查項顯示）</div>
+      <div class="toolbar" style="gap:8px; flex-wrap:wrap;">${modeTabs}</div>
+    </div>
+
     <div id="loopChecklist">
+      <div class="card">
+        <div class="card-head"><div><div class="card-title">今日溫度量測記錄</div><div class="card-sub">Daily Temperature Log · ${dk}</div></div></div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px;">
+          <div style="padding:14px; border:1px solid var(--border); border-radius:8px; background:var(--bg-tertiary);">
+            <div style="font-size:13px; color:var(--text-secondary); margin-bottom:6px;">冷藏庫溫度（標準 ≤ 7°C）</div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <input type="number" step="0.1" value="${fridge}" onchange="setLoopTemp('fridge', this.value)" placeholder="°C" style="width:100px; padding:8px; background:var(--bg-primary); border:1px solid var(--border-strong); border-radius:6px; color:var(--text-primary);">
+              ${tempBadge(fridge, fridgeOk)}
+            </div>
+          </div>
+          <div style="padding:14px; border:1px solid var(--border); border-radius:8px; background:var(--bg-tertiary);">
+            <div style="font-size:13px; color:var(--text-secondary); margin-bottom:6px;">冷凍庫溫度（標準 ≤ -18°C）</div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <input type="number" step="0.1" value="${freezer}" onchange="setLoopTemp('freezer', this.value)" placeholder="°C" style="width:100px; padding:8px; background:var(--bg-primary); border:1px solid var(--border-strong); border-radius:6px; color:var(--text-primary);">
+              ${tempBadge(freezer, freezerOk)}
+            </div>
+          </div>
+        </div>
+      </div>
       ${domainCards}
     </div>
   `;
@@ -8561,7 +8612,7 @@ function clearAll() {
     vendors: [], inventory: [], employees: [],
     schedule: {}, trainings: [],
     ownerPassword: null, isOwnerUnlocked: false,
-    formData: {}, meals: {}, complianceData: {}, loopData: {}, contractClauses: {},
+    formData: {}, meals: {}, complianceData: {}, loopData: {}, loopMode: 'all', contractClauses: {},
     shiftPresets: [
       { id: 'morning', name: '早班', startTime: '09:00', endTime: '15:00', color: '#8FB89B' },
       { id: 'evening', name: '晚班', startTime: '17:00', endTime: '22:00', color: '#6B95C4' },
