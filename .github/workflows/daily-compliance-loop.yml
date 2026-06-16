@@ -1,0 +1,46 @@
+name: 每日食安合規迴圈
+
+# 真正的「每日」排程：用 cron 每天觸發一次 DPEVI 迴圈。
+# （雲端 session 容器為臨時性、閒置會回收，無法常駐；故以 Actions cron 排程。）
+on:
+  schedule:
+    - cron: "0 22 * * *"   # 每日 22:00 UTC（台灣 06:00）
+  workflow_dispatch:        # 也可在 Actions 頁面手動觸發
+
+permissions:
+  contents: write           # 允許迴圈 commit/push 到開發分支
+  pull-requests: read
+
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/food-safety-compliance-bot-vpwf8o
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # 先跑一次驗證，建立基準
+      - name: Baseline verify
+        run: bash scripts/verify.sh || true
+
+      # 執行一輪 DPEVI 迴圈
+      - name: Run DPEVI compliance loop
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            執行 /loop-compliance（四大領域：食安法規/設備/裝潢/營運模式）。
+            完成一輪 探索→規劃→執行→驗證→迭代。
+            驗證以 `bash scripts/verify.sh` 為準：通過(exit 0)就更新
+            LOOP_STATE.md / CHANGELOG.md 並 commit & push 到
+            claude/food-safety-compliance-bot-vpwf8o；未通過就修正後重跑（最多 3 次），
+            仍失敗則把 LOOP_STATE.md 標為 BLOCKED 並結束。不要建立 PR。
+          claude_args: "--max-turns 40"
+
+# 需求：在 repo Settings → Secrets and variables → Actions 設定
+#   ANTHROPIC_API_KEY（Anthropic API 金鑰）。

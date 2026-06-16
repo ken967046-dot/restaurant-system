@@ -1552,6 +1552,7 @@ const STATE = {
   formData: JSON.parse(localStorage.getItem('formData') || '{}'),
   meals: JSON.parse(localStorage.getItem('meals') || '{}'),
   complianceData: JSON.parse(localStorage.getItem('complianceData') || '{}'),
+  loopData: JSON.parse(localStorage.getItem('loopData') || '{}'),
   contractClauses: JSON.parse(localStorage.getItem('contractClauses') || '{}'),
   shiftPresets: JSON.parse(localStorage.getItem('shiftPresets') || 'null') || [
     { id: 'morning', name: '早班', startTime: '09:00', endTime: '15:00', color: '#8FB89B' },
@@ -2029,6 +2030,7 @@ function renderSidebar() {
   const navItems = [
     { id: 'dashboard', label: '儀表板', section: '主控' },
     { id: 'downloads', label: '表單下載中心', section: '主控' },
+    { id: 'compliance_loop', label: '每日合規迴圈', section: '主控' },
     { id: 'vendors', label: '廠商管理', section: '日常營運' },
     { id: 'inventory', label: '庫存盤點', section: '日常營運' },
     { id: 'hr_dashboard', label: '人事總覽', section: '人事管理' },
@@ -2101,6 +2103,7 @@ function renderPage() {
     case 'self_service': return renderSelfService();
     case 'integrations': return renderIntegrations();
     case 'contract': return renderContract();
+    case 'compliance_loop': return renderComplianceLoop();
     case 'compliance': return renderCompliance();
     case 'settings': return renderSettings();
     default: return renderDashboard();
@@ -7457,6 +7460,167 @@ function renderContractContent(type) {
 }
 
 // ============================================================
+// COMPLIANCE LOOP PAGE (每日合規迴圈)
+// 四大領域每日檢查：食安法規 / 設備 / 裝潢場所 / 營運模式
+// 內容依《食品安全衛生管理法》§8、食品良好衛生規範準則(GHP)、
+// 衛福部「預防食品中毒五要原則」。
+// ============================================================
+const LOOP_DOMAINS = [
+  {
+    id: 'foodsafety', name: '食安法規', en: 'Food Safety',
+    items: [
+      { t: '冷藏庫溫度 ≤ 7°C、冷凍庫 ≤ -18°C，並完成溫度記錄', n: 'GHP／食安法 §8' },
+      { t: '熱存食品 ≥ 60°C；複熱食品中心溫度 ≥ 70°C', n: '五要原則・徹底加熱' },
+      { t: '生熟食分開處理，刀具砧板分色，避免交叉污染', n: '五要原則・生熟分開' },
+      { t: '食材標示效期並落實先進先出 (FIFO)', n: 'GHP 倉儲管理' },
+      { t: '從業人員具年度健康檢查證明，無傳染性疾病', n: 'GHP 從業人員衛生' },
+      { t: '菜單／菜色已標示 11 大過敏原', n: '衛福部公告' },
+      { t: '調製後食品室溫放置 ≤ 2 小時（夏季室溫>32°C ≤ 1 小時）', n: '危險溫度帶 7–60°C' },
+      { t: '食品業者登錄字號與營業登記在有效狀態', n: '食安法 §8' },
+    ],
+  },
+  {
+    id: 'equipment', name: '設備', en: 'Equipment',
+    items: [
+      { t: '冷藏／冷凍設備附溫度顯示計，並完成每日校正記錄', n: 'GHP' },
+      { t: '三槽式洗滌設備（洗滌→沖洗→消毒）功能正常', n: 'GHP 洗滌設施' },
+      { t: '食品接觸面材質光滑、無毒、易清洗（如不鏽鋼），無破損', n: 'GHP 設備材質' },
+      { t: '抽油煙與排煙設備清潔，濾網無積垢', n: '消防／衛生' },
+      { t: '截油槽／油脂截留器定期清理，無溢流', n: '環保／排水' },
+      { t: '製冰機、飲水機定期清洗消毒', n: 'GHP' },
+      { t: '溫度計等量測器具定期校正且可正常讀值', n: 'GHP 校正' },
+    ],
+  },
+  {
+    id: 'decor', name: '裝潢場所', en: 'Premises',
+    items: [
+      { t: '牆面、地面、天花板平滑易清洗、無破損滲漏', n: 'GHP 設施' },
+      { t: '食品作業區與廁所分離，並設獨立洗手設施（含洗手乳、擦手紙）', n: 'GHP' },
+      { t: '病媒防治：紗窗紗門、捕蟲燈完好，無鼠蟑跡象', n: 'GHP 病媒防治' },
+      { t: '作業區照明充足（建議 ≥ 200 lux），燈具有防護', n: 'GHP 照明' },
+      { t: '排水順暢、地面不積水，並具防止逆流設計', n: 'GHP 排水' },
+      { t: '垃圾與廚餘加蓋分類，當日清運', n: 'GHP 廢棄物' },
+      { t: '滅火器在有效期限內、逃生通道暢通（公共安全）', n: '消防法' },
+    ],
+  },
+  {
+    id: 'mode', name: '營運模式', en: 'Service Modes',
+    items: [
+      { t: '外帶／外送包裝完整，標示品名與保存方式', n: 'GHP 標示' },
+      { t: '外送採保溫（≥60°C）或保冷（≤7°C）配送並控管時間', n: '危險溫度帶' },
+      { t: '內用餐具清洗消毒確實，提供公筷母匙', n: 'GHP' },
+      { t: '線上點餐／外送平台菜單同步標示過敏原與品項', n: '衛福部公告' },
+      { t: '即食食品落實製備至食用之時間溫度管控（2hr／4hr）', n: '時間溫度管理' },
+      { t: '私廚／客製需簽署顧客同意書並告知生食風險', n: '風險告知' },
+    ],
+  },
+];
+
+function getLoopDateKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function getLoopToday() {
+  const dk = getLoopDateKey();
+  return STATE.loopData[dk] || {};
+}
+function toggleLoopItem(key) {
+  const dk = getLoopDateKey();
+  if (!STATE.loopData[dk]) STATE.loopData[dk] = {};
+  STATE.loopData[dk][key] = !STATE.loopData[dk][key];
+  localStorage.setItem('loopData', JSON.stringify(STATE.loopData));
+  render();
+}
+function clearLoopToday() {
+  if (!confirm('確定要清除今日所有勾選紀錄？')) return;
+  const dk = getLoopDateKey();
+  delete STATE.loopData[dk];
+  localStorage.setItem('loopData', JSON.stringify(STATE.loopData));
+  render();
+}
+
+function renderComplianceLoop() {
+  const dk = getLoopDateKey();
+  const done = getLoopToday();
+  const totalItems = LOOP_DOMAINS.reduce((s, d) => s + d.items.length, 0);
+  const doneCount = LOOP_DOMAINS.reduce((s, d) => s + d.items.filter((_, i) => done[`${d.id}-${i}`]).length, 0);
+  const pct = totalItems ? Math.round((doneCount / totalItems) * 100) : 0;
+  const passed = pct === 100;
+
+  const domainCards = LOOP_DOMAINS.map((d, di) => {
+    const dDone = d.items.filter((_, i) => done[`${d.id}-${i}`]).length;
+    const rows = d.items.map((it, i) => {
+      const key = `${d.id}-${i}`;
+      const checked = !!done[key];
+      return `
+        <div onclick="toggleLoopItem('${key}')" style="display:flex; gap:12px; align-items:flex-start; padding:12px 14px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px; cursor:pointer; background:${checked ? 'rgba(107,154,122,0.08)' : 'var(--bg-tertiary)'};">
+          <div style="flex-shrink:0; width:20px; height:20px; border-radius:5px; border:1.5px solid ${checked ? 'var(--success)' : 'var(--border-strong)'}; background:${checked ? 'var(--success)' : 'transparent'}; color:#0E0E10; font-size:13px; line-height:18px; text-align:center;">${checked ? '✓' : ''}</div>
+          <div style="flex:1;">
+            <div style="font-size:14px; color:var(--text-primary); ${checked ? 'text-decoration:line-through; opacity:0.6;' : ''}">${it.t}</div>
+            <div style="font-size:11px; color:var(--text-tertiary); margin-top:2px; letter-spacing:0.05em;">${it.n}</div>
+          </div>
+        </div>`;
+    }).join('');
+    return `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">${di + 1}. ${d.name}</div>
+            <div class="card-sub">${d.en} · ${dDone}/${d.items.length}</div>
+          </div>
+        </div>
+        ${rows}
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="page-head">
+      <div class="page-eyebrow">— Daily Compliance Loop</div>
+      <h1 class="page-title">每日<em>合規迴圈</em></h1>
+      <div class="page-divider"></div>
+      <p class="page-desc">每日一輪檢查四大領域：食安法規、設備、裝潢場所、營運模式。全部完成即「通過驗證」。內容依《食品安全衛生管理法》§8、食品良好衛生規範準則 (GHP) 與衛福部預防食品中毒五要原則。</p>
+    </div>
+
+    <div class="toolbar">
+      <div style="font-size:13px; color:var(--text-secondary);">檢查日期：<strong style="color:var(--text-primary);">${dk}</strong></div>
+      <div class="actions">
+        <button class="btn btn-sm btn-danger" onclick="clearLoopToday()">清除今日</button>
+        <button class="btn btn-primary" onclick="downloadFilledPDF('loopChecklist', '每日合規迴圈-${dk}.pdf', event)">下載 PDF</button>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:3px solid ${passed ? 'var(--success)' : 'var(--accent)'};">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <div style="font-size:11px; color:${passed ? 'var(--success)' : 'var(--accent)'}; letter-spacing:0.15em;">— ${passed ? '✓ 已通過驗證 · 可交付' : '進行中 · 未通過'}</div>
+          <div style="font-size:28px; font-family:var(--display); color:var(--text-primary); margin-top:4px;">${doneCount} <span style="font-size:16px; color:var(--text-tertiary);">/ ${totalItems} 項</span></div>
+        </div>
+        <div style="font-size:40px; font-family:var(--display); color:${passed ? 'var(--success)' : 'var(--accent)'};">${pct}%</div>
+      </div>
+      <div style="height:6px; border-radius:3px; background:var(--bg-tertiary); margin-top:14px; overflow:hidden;">
+        <div style="height:100%; width:${pct}%; background:${passed ? 'var(--success)' : 'var(--accent)'}; transition:width 0.3s;"></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:2px solid var(--accent);">
+      <div style="font-size:11px; color:var(--accent); letter-spacing:0.15em; margin-bottom:10px;">— 法定溫度基準速查</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; font-size:13px;">
+        <div><div style="color:var(--text-tertiary); font-size:11px;">冷藏</div><strong style="color:var(--text-primary);">≤ 7°C</strong></div>
+        <div><div style="color:var(--text-tertiary); font-size:11px;">冷凍</div><strong style="color:var(--text-primary);">≤ -18°C</strong></div>
+        <div><div style="color:var(--text-tertiary); font-size:11px;">熱存</div><strong style="color:var(--text-primary);">≥ 60°C</strong></div>
+        <div><div style="color:var(--text-tertiary); font-size:11px;">複熱中心</div><strong style="color:var(--text-primary);">≥ 70°C</strong></div>
+        <div><div style="color:var(--text-tertiary); font-size:11px;">危險溫度帶</div><strong style="color:var(--danger);">7 – 60°C</strong></div>
+        <div><div style="color:var(--text-tertiary); font-size:11px;">室溫放置</div><strong style="color:var(--text-primary);">≤ 2hr（夏 ≤1hr）</strong></div>
+      </div>
+    </div>
+
+    <div id="loopChecklist">
+      ${domainCards}
+    </div>
+  `;
+}
+
+// ============================================================
 // COMPLIANCE PAGE
 // ============================================================
 function renderCompliance() {
@@ -8397,7 +8561,7 @@ function clearAll() {
     vendors: [], inventory: [], employees: [],
     schedule: {}, trainings: [],
     ownerPassword: null, isOwnerUnlocked: false,
-    formData: {}, meals: {}, complianceData: {}, contractClauses: {},
+    formData: {}, meals: {}, complianceData: {}, loopData: {}, contractClauses: {},
     shiftPresets: [
       { id: 'morning', name: '早班', startTime: '09:00', endTime: '15:00', color: '#8FB89B' },
       { id: 'evening', name: '晚班', startTime: '17:00', endTime: '22:00', color: '#6B95C4' },
