@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>經絡・解剖 漸進式學習｜運動按摩基礎</title>
+<meta name="description" content="為運動按摩學習者打造的經絡與解剖學漸進式學習 App：從解剖基礎、肌肉系統、經絡穴位到激痛點與轉移痛推理。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0E0E10;
+    --bg-secondary: #161618;
+    --bg-tertiary: #1F1F22;
+    --bg-elevated: #2A2A2E;
+    --text-primary: #F5F1E8;
+    --text-secondary: #A8A29A;
+    --text-tertiary: #6B665F;
+    --accent: #C9A84C;
+    --accent-dim: #8C7332;
+    --accent-bright: #E0BC5C;
+    --border: rgba(245, 241, 232, 0.08);
+    --border-strong: rgba(245, 241, 232, 0.16);
+    --danger: #C45A4D;
+    --success: #6B9A7A;
+    --warning: #D4A05A;
+    --info: #5A8CC4;
+    --serif: 'Noto Serif TC', 'Cormorant Garamond', serif;
+    --display: 'Cormorant Garamond', 'Noto Serif TC', serif;
+    --sans: 'Noto Sans TC', 'Inter', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.7;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input, select, textarea { font-family: inherit; }
+  ::selection { background: var(--accent-dim); color: var(--text-primary); }
+  a { color: var(--accent-bright); text-decoration: none; }
+
+  /* ===== Layout ===== */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 300px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    padding: 28px 20px 60px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+    transition: transform .3s ease;
+    z-index: 40;
+  }
+  .sidebar::-webkit-scrollbar { width: 8px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--bg-elevated); border-radius: 4px; }
+  .main { flex: 1; min-width: 0; }
+  .content-wrap { max-width: 880px; margin: 0 auto; padding: 40px 48px 120px; }
+
+  /* ===== Brand ===== */
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; cursor: pointer; }
+  .brand-mark {
+    width: 40px; height: 40px; flex-shrink: 0;
+    border: 1px solid var(--accent-dim); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent); font-family: var(--display); font-size: 22px;
+    background: radial-gradient(circle at 30% 30%, rgba(201,168,76,.18), transparent 70%);
+  }
+  .brand-title { font-family: var(--display); font-size: 23px; font-weight: 600; letter-spacing: .5px; line-height: 1.1; }
+  .brand-sub { font-size: 11px; color: var(--text-tertiary); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 24px; }
+
+  /* ===== Progress ring (sidebar) ===== */
+  .progress-card {
+    background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; margin-bottom: 24px; display: flex; align-items: center; gap: 14px;
+  }
+  .ring { position: relative; width: 56px; height: 56px; flex-shrink: 0; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 15px; color: var(--accent-bright); }
+  .progress-meta .pm-top { font-size: 13px; color: var(--text-primary); font-weight: 500; }
+  .progress-meta .pm-bot { font-size: 11px; color: var(--text-tertiary); }
+
+  /* ===== Search ===== */
+  .search-box { position: relative; margin-bottom: 20px; }
+  .search-box input {
+    width: 100%; background: var(--bg-tertiary); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 12px 9px 34px; color: var(--text-primary); font-size: 13px;
+    outline: none; transition: border-color .2s;
+  }
+  .search-box input:focus { border-color: var(--accent-dim); }
+  .search-box svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary); }
+
+  /* ===== Nav levels ===== */
+  .nav-level { margin-bottom: 6px; }
+  .nav-level-head {
+    display: flex; align-items: center; gap: 10px; padding: 9px 8px; border-radius: 8px;
+    cursor: pointer; user-select: none; transition: background .15s;
+  }
+  .nav-level-head:hover { background: var(--bg-tertiary); }
+  .nlh-num { font-family: var(--display); font-size: 15px; color: var(--accent); width: 22px; text-align: center; flex-shrink: 0; }
+  .nlh-title { font-size: 13.5px; font-weight: 500; flex: 1; }
+  .nlh-count { font-size: 10.5px; color: var(--text-tertiary); }
+  .nlh-chev { color: var(--text-tertiary); transition: transform .2s; }
+  .nav-level.open .nlh-chev { transform: rotate(90deg); }
+  .nav-modules { display: none; padding: 2px 0 6px 30px; }
+  .nav-level.open .nav-modules { display: block; }
+  .nav-mod {
+    display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 7px;
+    cursor: pointer; font-size: 12.5px; color: var(--text-secondary); transition: background .15s, color .15s;
+  }
+  .nav-mod:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+  .nav-mod.active { background: rgba(201,168,76,.1); color: var(--accent-bright); }
+  .nav-mod.locked { color: var(--text-tertiary); cursor: not-allowed; opacity: .6; }
+  .nav-mod-status { width: 16px; height: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .dot-done { color: var(--success); }
+  .dot-avail { color: var(--accent); }
+  .dot-lock { color: var(--text-tertiary); }
+
+  .free-toggle { display: flex; align-items: center; gap: 8px; margin-top: 18px; padding: 10px 8px; font-size: 12px; color: var(--text-secondary); border-top: 1px solid var(--border); }
+  .switch { position: relative; width: 36px; height: 20px; background: var(--bg-elevated); border-radius: 12px; transition: background .2s; flex-shrink: 0; }
+  .switch.on { background: var(--accent-dim); }
+  .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: var(--text-primary); border-radius: 50%; transition: transform .2s; }
+  .switch.on::after { transform: translateX(16px); }
+  .reset-link { display:block; margin-top: 10px; font-size: 11px; color: var(--text-tertiary); cursor: pointer; padding: 4px 8px; }
+  .reset-link:hover { color: var(--danger); }
+
+  /* ===== Mobile top bar ===== */
+  .topbar { display: none; }
+  .scrim { display: none; }
+
+  /* ===== Content: home ===== */
+  .hero { margin-bottom: 44px; }
+  .hero-eyebrow { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  .hero h1 { font-family: var(--display); font-size: 46px; font-weight: 600; line-height: 1.12; margin-bottom: 18px; }
+  .hero h1 .em { color: var(--accent-bright); font-style: italic; }
+  .hero p { font-size: 16px; color: var(--text-secondary); max-width: 620px; }
+  .hero-actions { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+  .btn {
+    padding: 12px 24px; border-radius: 10px; font-size: 14px; font-weight: 500;
+    background: var(--accent); color: #1a1a1a; transition: background .2s, transform .1s;
+  }
+  .btn:hover { background: var(--accent-bright); }
+  .btn:active { transform: translateY(1px); }
+  .btn-ghost { background: transparent; border: 1px solid var(--border-strong); color: var(--text-primary); }
+  .btn-ghost:hover { border-color: var(--accent-dim); background: var(--bg-tertiary); }
+
+  .section-label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-tertiary); margin: 0 0 18px; display: flex; align-items: center; gap: 12px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+  .level-tile {
+    background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px;
+    padding: 22px; cursor: pointer; transition: border-color .2s, transform .15s; position: relative; overflow: hidden;
+  }
+  .level-tile:hover { border-color: var(--accent-dim); transform: translateY(-2px); }
+  .lt-num { font-family: var(--display); font-size: 40px; color: var(--bg-elevated); position: absolute; top: 10px; right: 18px; font-weight: 600; }
+  .lt-badge { font-size: 10.5px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  .lt-title { font-family: var(--serif); font-size: 19px; font-weight: 600; margin-bottom: 8px; }
+  .lt-desc { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 16px; min-height: 36px; }
+  .lt-bar { height: 4px; background: var(--bg-elevated); border-radius: 2px; overflow: hidden; }
+  .lt-bar > i { display: block; height: 100%; background: var(--accent); border-radius: 2px; transition: width .4s; }
+  .lt-foot { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-tertiary); margin-top: 8px; }
+
+  /* ===== Module / lesson view ===== */
+  .crumb { font-size: 12px; color: var(--text-tertiary); margin-bottom: 14px; }
+  .crumb span { color: var(--accent); cursor: pointer; }
+  .crumb span:hover { text-decoration: underline; }
+  .mod-head { margin-bottom: 30px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+  .mod-head h1 { font-family: var(--display); font-size: 36px; font-weight: 600; margin-bottom: 10px; }
+  .mod-head p { color: var(--text-secondary); font-size: 15px; }
+  .mod-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .tag { font-size: 11px; padding: 4px 11px; border-radius: 20px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); }
+
+  .lesson { margin-bottom: 30px; }
+  .lesson h2 { font-family: var(--serif); font-size: 22px; font-weight: 600; margin-bottom: 14px; color: var(--text-primary); display: flex; align-items: baseline; gap: 10px; }
+  .lesson h2::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; flex-shrink: 0; transform: translateY(-2px); }
+  .lesson h3 { font-size: 16px; font-weight: 600; color: var(--accent-bright); margin: 18px 0 8px; }
+  .lesson p { color: var(--text-secondary); margin-bottom: 12px; }
+  .lesson ul { list-style: none; margin: 0 0 14px; }
+  .lesson li { position: relative; padding-left: 20px; margin-bottom: 7px; color: var(--text-secondary); }
+  .lesson li::before { content: '—'; position: absolute; left: 0; color: var(--accent-dim); }
+  .lesson strong { color: var(--text-primary); font-weight: 600; }
+  .lesson em { color: var(--accent-bright); font-style: normal; }
+
+  .callout { border-radius: 12px; padding: 16px 18px; margin: 16px 0; font-size: 14px; border: 1px solid var(--border); background: var(--bg-secondary); }
+  .callout-title { font-weight: 600; font-size: 13px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .callout.key { border-color: rgba(201,168,76,.3); background: rgba(201,168,76,.06); }
+  .callout.key .callout-title { color: var(--accent-bright); }
+  .callout.warn { border-color: rgba(196,90,77,.35); background: rgba(196,90,77,.07); }
+  .callout.warn .callout-title { color: var(--danger); }
+  .callout.tip { border-color: rgba(90,140,196,.3); background: rgba(90,140,196,.07); }
+  .callout.tip .callout-title { color: var(--info); }
+  .callout ul { margin: 6px 0 0; }
+  .callout li { color: var(--text-secondary); }
+
+  /* data table for muscles / points */
+  .dtable { width: 100%; border-collapse: collapse; margin: 14px 0 18px; font-size: 13.5px; }
+  .dtable th, .dtable td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .dtable th { color: var(--accent); font-weight: 500; width: 110px; white-space: nowrap; }
+  .dtable td { color: var(--text-secondary); }
+
+  .card-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 14px; margin: 16px 0; }
+  .info-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .info-card h4 { font-family: var(--serif); font-size: 16px; margin-bottom: 4px; }
+  .info-card .ic-sub { font-size: 11px; color: var(--accent); letter-spacing: 1px; margin-bottom: 10px; }
+  .info-card p { font-size: 12.5px; margin-bottom: 6px; }
+
+  /* referral figure */
+  .figure-wrap { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin: 18px 0; text-align: center; }
+  .figure-wrap svg { max-width: 100%; height: auto; }
+  .figure-cap { font-size: 12px; color: var(--text-tertiary); margin-top: 10px; }
+
+  /* ===== Quiz ===== */
+  .quiz { background: var(--bg-secondary); border: 1px solid var(--border-strong); border-radius: 16px; padding: 28px; margin-top: 40px; }
+  .quiz-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .quiz-head h2 { font-family: var(--display); font-size: 26px; font-weight: 600; }
+  .quiz-intro { color: var(--text-secondary); font-size: 14px; margin-bottom: 24px; }
+  .q { margin-bottom: 24px; }
+  .q-text { font-size: 15px; font-weight: 500; margin-bottom: 12px; }
+  .q-text .qn { color: var(--accent); font-family: var(--display); margin-right: 8px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 8px; cursor: pointer; font-size: 14px; color: var(--text-secondary);
+    transition: border-color .15s, background .15s;
+  }
+  .opt:hover { border-color: var(--accent-dim); }
+  .opt.sel { border-color: var(--accent); background: rgba(201,168,76,.08); color: var(--text-primary); }
+  .opt.correct { border-color: var(--success); background: rgba(107,154,122,.12); color: var(--text-primary); }
+  .opt.wrong { border-color: var(--danger); background: rgba(196,90,77,.12); color: var(--text-primary); }
+  .opt-mark { width: 20px; height: 20px; border: 1.5px solid var(--text-tertiary); border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; margin-top: 1px; }
+  .opt.sel .opt-mark { border-color: var(--accent); color: var(--accent); }
+  .opt.correct .opt-mark { border-color: var(--success); color: var(--success); }
+  .opt.wrong .opt-mark { border-color: var(--danger); color: var(--danger); }
+  .q-explain { font-size: 13px; color: var(--text-tertiary); margin-top: 8px; padding: 10px 12px; background: var(--bg-tertiary); border-radius: 8px; border-left: 2px solid var(--accent-dim); display: none; }
+  .q-explain.show { display: block; }
+  .q-explain b { color: var(--accent-bright); }
+
+  .quiz-result { text-align: center; padding: 20px 0; display: none; }
+  .quiz-result.show { display: block; }
+  .qr-score { font-family: var(--display); font-size: 54px; color: var(--accent-bright); }
+  .qr-msg { font-size: 15px; color: var(--text-secondary); margin: 6px 0 18px; }
+
+  .mod-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+
+  /* search results */
+  .sr-item { padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; cursor: pointer; transition: border-color .15s; }
+  .sr-item:hover { border-color: var(--accent-dim); }
+  .sr-item .sr-crumb { font-size: 11px; color: var(--text-tertiary); margin-bottom: 4px; }
+  .sr-item .sr-title { font-size: 15px; color: var(--text-primary); font-weight: 500; }
+  .sr-item .sr-snip { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
+  .empty { color: var(--text-tertiary); text-align: center; padding: 60px 0; }
+
+  .disclaimer { margin-top: 60px; padding: 16px; border: 1px dashed var(--border-strong); border-radius: 10px; font-size: 11.5px; color: var(--text-tertiary); line-height: 1.6; }
+
+  @media (max-width: 860px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); box-shadow: 0 0 40px rgba(0,0,0,.5); }
+    .sidebar.open { transform: translateX(0); }
+    .topbar { display: flex; align-items: center; gap: 14px; padding: 14px 18px; position: sticky; top: 0; background: rgba(14,14,16,.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); z-index: 30; }
+    .topbar .tb-title { font-family: var(--display); font-size: 18px; font-weight: 600; }
+    .menu-btn { padding: 6px; color: var(--text-primary); }
+    .scrim.show { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 35; }
+    .content-wrap { padding: 24px 20px 100px; }
+    .hero h1 { font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand" onclick="go('home')">
+      <div class="brand-mark">經</div>
+      <div>
+        <div class="brand-title">經絡・解剖</div>
+      </div>
+    </div>
+    <div class="brand-sub">運動按摩漸進式學習</div>
+
+    <div class="progress-card">
+      <div class="ring">
+        <svg width="56" height="56">
+          <circle cx="28" cy="28" r="24" fill="none" stroke="#2A2A2E" stroke-width="5"/>
+          <circle id="ringFill" cx="28" cy="28" r="24" fill="none" stroke="#C9A84C" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"/>
+        </svg>
+        <div class="ring-label" id="ringLabel">0%</div>
+      </div>
+      <div class="progress-meta">
+        <div class="pm-top" id="pmTop">尚未開始</div>
+        <div class="pm-bot" id="pmBot">完成 0 / 0 單元</div>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="搜尋肌肉、穴位、激痛點…" oninput="onSearch(this.value)">
+    </div>
+
+    <nav id="navTree"></nav>
+
+    <div class="free-toggle">
+      <div class="switch" id="freeSwitch" onclick="toggleFree()"></div>
+      <div>自由瀏覽（解除單元鎖定）</div>
+    </div>
+    <div class="reset-link" onclick="resetProgress()">↺ 重設學習進度</div>
+  </aside>
+
+  <div class="scrim" id="scrim" onclick="closeSidebar()"></div>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <button class="menu-btn" onclick="openSidebar()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="tb-title">經絡・解剖</div>
+    </div>
+    <div class="content-wrap" id="content"></div>
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   課程資料 — 為運動按摩學習者設計
+   每個 level 含若干 modules；每個 module 含 lessons(HTML) 與 quiz
+   ============================================================ */
+const CURRICULUM = [
+  /* ---------- LEVEL 1 ---------- */
+  {
+    id: "L1", badge: "第一階", title: "基礎概念",
+    desc: "解剖方位、筋膜系統、疼痛種類與紅旗徵象——讀懂身體的語言。",
+    modules: [
+      {
+        id: "L1M1", title: "解剖姿勢與方位術語", time: "12 分鐘",
+        summary: "所有教科書與臨床溝通的共同座標系。沒有這套語言,你無法精準描述「哪裡」痛。",
+        tags: ["基礎", "術語"],
+        lessons: [
+          {h:"標準解剖學姿勢", html:`<p>描述身體位置時,一律假設人體處於<strong>解剖學姿勢</strong>:身體直立、面向前方、雙眼平視、雙臂自然下垂於身體兩側、<em>手掌朝前</em>、雙腳併攏腳尖向前。所有方位詞都以此為基準,避免「左右前後」混淆。</p>`},
+          {h:"三大切面 (Planes)", html:`
+            <table class="dtable">
+              <tr><th>矢狀面</th><td>由前到後、把身體分為<strong>左右</strong>兩半。正中矢狀面切在正中央。屈曲/伸展發生在此面。</td></tr>
+              <tr><th>冠狀面</th><td>又稱額狀面,把身體分為<strong>前後</strong>。外展/內收發生在此面。</td></tr>
+              <tr><th>水平面</th><td>又稱橫切面,把身體分為<strong>上下</strong>。旋轉(內旋/外旋)發生在此面。</td></tr>
+            </table>`},
+          {h:"方位對照詞", html:`
+            <table class="dtable">
+              <tr><th>上 / 下</th><td>上(Superior)靠頭、下(Inferior)靠腳</td></tr>
+              <tr><th>前 / 後</th><td>前(Anterior/腹側)、後(Posterior/背側)</td></tr>
+              <tr><th>內側 / 外側</th><td>內側(Medial)靠近正中線、外側(Lateral)遠離正中線</td></tr>
+              <tr><th>近端 / 遠端</th><td>四肢專用:近端(Proximal)靠軀幹、遠端(Distal)遠離軀幹</td></tr>
+              <tr><th>淺 / 深</th><td>淺(Superficial)靠皮膚表面、深(Deep)靠身體內部</td></tr>
+            </table>`},
+          {h:"關節動作詞 (按摩評估必背)", html:`
+            <ul>
+              <li><strong>屈曲 Flexion / 伸展 Extension</strong>:減少 / 增加關節角度</li>
+              <li><strong>外展 Abduction / 內收 Adduction</strong>:遠離 / 靠近身體中線</li>
+              <li><strong>內旋 / 外旋 (Rotation)</strong>:繞縱軸轉動</li>
+              <li><strong>旋前 Pronation / 旋後 Supination</strong>:前臂手掌向下 / 向上</li>
+              <li><strong>背屈 / 蹠屈 (Dorsi/Plantar flexion)</strong>:腳尖往上勾 / 往下踩</li>
+            </ul>
+            <div class="callout key"><div class="callout-title">★ 為什麼重要</div>當客戶說「我這樣抬手會痛」,你要能立刻翻譯成「肩關節外展 90 度誘發疼痛」,才能對應到正確的肌肉與動作測試。</div>`}
+        ],
+        quiz: [
+          {q:"把身體分為左右兩半的切面是?", opts:["冠狀面","矢狀面","水平面","橫切面"], a:1, ex:"矢狀面(Sagittal)由前到後縱切,分出左右;正中矢狀面剛好切在中央。"},
+          {q:"「近端 / 遠端 (Proximal / Distal)」主要用來描述哪個部位?", opts:["頭部","軀幹","四肢","內臟"], a:2, ex:"近端/遠端是四肢專用詞,近端靠軀幹、遠端遠離軀幹。"},
+          {q:"客戶說「腳尖往上勾」,對應的動作術語是?", opts:["蹠屈","旋後","背屈","外展"], a:2, ex:"腳尖往上勾=背屈(Dorsiflexion);往下踩油門=蹠屈(Plantarflexion)。"},
+          {q:"在標準解剖學姿勢中,手掌的方向是?", opts:["朝後","朝內","朝前","朝下"], a:2, ex:"解剖學姿勢規定手掌朝前(旋後位),這是所有描述的基準。"}
+        ]
+      },
+      {
+        id: "L1M2", title: "筋膜與肌筋膜鏈", time: "14 分鐘",
+        summary: "理解「為什麼小腿緊會拉到下背」——筋膜是疼痛跨區域傳遞的高速公路。",
+        tags: ["筋膜", "核心觀念"],
+        lessons: [
+          {h:"什麼是筋膜 (Fascia)", html:`<p>筋膜是一層連續、遍佈全身的<strong>結締組織網絡</strong>,包覆每一條肌肉、每一束肌纖維、骨骼、神經與內臟。它不是各自獨立的片段,而是<em>一張從頭連到腳的立體網</em>。</p><p>這個「連續性」是運動按摩最關鍵的觀念:某一點的張力會沿著筋膜傳遞,造成<strong>遠處</strong>的緊繃或疼痛。</p>`},
+          {h:"肌筋膜鏈 (Myofascial Chains)", html:`<p>肌肉並非單打獨鬥,而是透過筋膜串成功能性的「鏈」。Thomas Myers 的《解剖列車》把它系統化,常見幾條:</p>
+            <div class="card-row">
+              <div class="info-card"><h4>淺背線</h4><div class="ic-sub">SBL · 後側</div><p>足底→小腿後→膕旁肌→豎脊肌→頭皮。掌管直立與後側張力。</p></div>
+              <div class="info-card"><h4>淺前線</h4><div class="ic-sub">SFL · 前側</div><p>腳背→脛前→股四頭→腹直肌→胸鎖乳突肌。與後線拮抗。</p></div>
+              <div class="info-card"><h4>側線</h4><div class="ic-sub">LL · 外側</div><p>腓骨肌→髂脛束→腹斜肌→頸側。穩定左右平衡。</p></div>
+              <div class="info-card"><h4>螺旋線</h4><div class="ic-sub">SPL · 旋轉</div><p>環繞身體,與旋轉動作和姿勢代償有關。</p></div>
+            </div>`},
+          {h:"臨床意義", html:`<div class="callout key"><div class="callout-title">★ 疼痛來源的第一個線索</div><ul><li>客戶「下背緊」,真正的限制可能在<strong>小腿後側或膕旁肌</strong>(淺背線)。</li><li>放鬆腳底筋膜,有時頸部前彎角度立刻變大。</li><li>處理「痛的那一點」常常無效,因為張力來源在鏈的另一端。</li></ul></div>
+            <div class="callout tip"><div class="callout-title">實作提示</div>評估時要沿著「鏈」去找張力來源,而非只盯著客戶喊痛的位置。這正是進階按摩師與初學者的分水嶺。</div>`}
+        ],
+        quiz: [
+          {q:"關於筋膜,下列何者正確?", opts:["筋膜是各塊肌肉獨立的包膜,彼此不相連","筋膜是一張連續遍佈全身的結締組織網","筋膜只存在於關節處","筋膜不會傳遞張力"], a:1, ex:"筋膜的核心特性就是『連續性』——它是一張從頭到腳相連的立體網,張力可跨區域傳遞。"},
+          {q:"沿著身體後側,從足底經小腿後、膕旁肌到豎脊肌與頭皮的肌筋膜鏈是?", opts:["淺前線","側線","淺背線","螺旋線"], a:2, ex:"這是淺背線(Superficial Back Line),掌管後側張力與直立姿勢。"},
+          {q:"客戶主訴下背緊繃,根據肌筋膜鏈觀念,可能的張力來源之一是?", opts:["小腿後側與膕旁肌","前臂屈肌","咀嚼肌","橫膈膜以上沒有關聯"], a:0, ex:"下背與小腿後、膕旁肌同屬淺背線,遠端緊繃會沿鏈拉扯下背。"},
+          {q:"肌筋膜鏈觀念對按摩最大的啟發是?", opts:["只處理客戶喊痛的那一點最有效","張力來源可能在離痛點很遠的地方","筋膜與疼痛無關","拉伸沒有意義"], a:1, ex:"張力會沿鏈傳遞,真正的來源常常離症狀點很遠,要整條鏈評估。"}
+        ]
+      },
+      {
+        id: "L1M3", title: "疼痛的種類與紅旗徵象", time: "15 分鐘",
+        summary: "分辨局部痛、轉移痛、牽涉痛、神經放射痛;以及——什麼情況你該立刻請客戶就醫,而不是按摩。",
+        tags: ["疼痛", "安全", "紅旗"],
+        lessons: [
+          {h:"四種你必須分辨的疼痛", html:`
+            <table class="dtable">
+              <tr><th>局部痛</th><td>痛點就是問題點。按壓會在<strong>原地</strong>重現疼痛。例:肌肉拉傷處。</td></tr>
+              <tr><th>轉移痛</th><td>肌肉激痛點把痛「投射」到<strong>固定的遠處區域</strong>。例:斜方肌激痛點→太陽穴頭痛。<em>這是運動按摩最重要的概念。</em></td></tr>
+              <tr><th>牽涉痛</th><td>內臟問題投射到體表。例:心臟→左臂內側、膽囊→右肩。<strong>需警覺,可能是內科問題。</strong></td></tr>
+              <tr><th>神經放射痛</th><td>神經根受壓,沿<strong>神經分布(皮節)</strong>傳遞,常伴麻、刺、無力。例:坐骨神經痛沿大腿後到小腿。</td></tr>
+            </table>`},
+          {h:"急性 vs 慢性", html:`<ul><li><strong>急性</strong>(< 6 週):常有明確受傷事件、紅腫熱痛。急性發炎期手法要輕、避免加重。</li><li><strong>慢性</strong>(> 3 個月):組織已適應,常見筋膜沾黏、激痛點、姿勢代償,是運動按摩的主戰場。</li></ul>`},
+          {h:"紅旗徵象 — 立刻停手、轉介就醫", html:`
+            <div class="callout warn"><div class="callout-title">⚠ 出現以下任一項,不要按摩,請就醫</div>
+            <ul>
+              <li>不明原因體重驟降、夜間痛到醒、休息也不緩解</li>
+              <li>發燒合併局部紅腫熱痛(疑似感染)</li>
+              <li>進行性的肌肉無力、大小便失禁、鞍區麻木(馬尾症候群)</li>
+              <li>近期重大外傷、疑似骨折、嚴重且持續加劇的頭痛</li>
+              <li>胸悶/胸痛轉移到左臂下巴、冒冷汗(疑似心臟)</li>
+              <li>小腿單側腫脹熱痛(疑似深層靜脈栓塞 DVT,按摩可能致命)</li>
+            </ul></div>`},
+          {h:"絕對與相對禁忌", html:`<div class="callout tip"><div class="callout-title">安全第一</div><ul><li><strong>絕對禁忌區/狀況</strong>:急性發炎、開放性傷口、血栓、惡性腫瘤部位、急性感染、骨折未癒。</li><li><strong>相對禁忌</strong>(降低強度/避開):懷孕(尤其腹部與特定穴位)、嚴重骨質疏鬆、服用抗凝血劑、靜脈曲張。</li></ul></div>`}
+        ],
+        quiz: [
+          {q:"斜方肌的激痛點造成太陽穴頭痛,這屬於哪一種疼痛?", opts:["局部痛","轉移痛","牽涉痛","神經放射痛"], a:1, ex:"肌肉激痛點把痛投射到固定的遠處區域,稱為轉移痛(referred pain),是運動按摩的核心概念。"},
+          {q:"客戶小腿單側突然腫脹、熱、壓痛,你應該?", opts:["加強按摩促進循環","熱敷後深層按壓","停止按摩並建議就醫","拉伸小腿"], a:2, ex:"這是深層靜脈栓塞(DVT)的典型表現,按摩可能使血栓脫落致命,屬絕對禁忌,須立即轉介。"},
+          {q:"下列何者屬於『牽涉痛』?", opts:["膽囊問題引起右肩痛","拉傷處按壓會痛","坐骨神經沿腿後放射","激痛點投射到鄰近區域"], a:0, ex:"牽涉痛是內臟問題投射到體表(如膽囊→右肩、心臟→左臂),須警覺內科疾病。"},
+          {q:"以下哪一項是應立即轉介就醫的紅旗徵象?", opts:["運動後肌肉痠痛兩天","按摩後輕微泛紅","夜間痛到醒、休息也不緩解、體重莫名驟降","久坐後腰部僵硬"], a:2, ex:"夜間痛、休息不緩解合併體重驟降是重大疾病(含腫瘤)的警訊,須就醫釐清。"},
+          {q:"慢性疼痛(>3個月)在運動按摩的意義是?", opts:["一定要避免按摩","通常無法處理","常見筋膜沾黏與激痛點,是按摩主戰場","與姿勢代償無關"], a:2, ex:"慢性期組織已適應,常見沾黏、激痛點與代償,正是運動按摩可著力之處。"}
+        ]
+      }
+    ]
+  },
+
+  /* ---------- LEVEL 2 ---------- */
+  {
+    id: "L2", badge: "第二階", title: "骨骼與關節",
+    desc: "脊柱、骨盆、四肢的結構與活動度——肌肉的附著與槓桿都建立在這之上。",
+    modules: [
+      {
+        id: "L2M1", title: "脊柱與生理曲線", time: "13 分鐘",
+        summary: "26 節椎骨、四個生理彎曲。下背痛與頸痛的故事幾乎都從這裡開始。",
+        tags: ["脊柱", "姿勢"],
+        lessons: [
+          {h:"脊柱分段", html:`
+            <table class="dtable">
+              <tr><th>頸椎 C1–C7</th><td>7 節。C1(寰椎)、C2(樞椎)負責頭部旋轉。活動度大、相對脆弱。</td></tr>
+              <tr><th>胸椎 T1–T12</th><td>12 節。連接肋骨,活動度最受限,旋轉為主。</td></tr>
+              <tr><th>腰椎 L1–L5</th><td>5 節。椎體最大、承重最高,屈伸為主。<strong>下背痛重災區。</strong></td></tr>
+              <tr><th>薦椎 / 尾椎</th><td>薦椎 5 節癒合,與骨盆構成薦髂關節;尾椎 4 節癒合。</td></tr>
+            </table>`},
+          {h:"四個生理彎曲", html:`<ul><li><strong>頸椎前凸、胸椎後凸、腰椎前凸、薦椎後凸</strong>——交替的 S 形提供避震與承重。</li><li>常見失衡:<em>上交叉症候群</em>(圓肩駝背、頭前傾)、<em>下交叉症候群</em>(骨盆前傾、腰椎過度前凸)。</li></ul>
+            <div class="callout key"><div class="callout-title">★ 連結到疼痛</div>頭前傾每前移 2.5 公分,頸部承受的等效重量約增加一倍,長期造成上斜方肌與枕下肌群過勞——這常是「慢性頸肩痛」的結構根源。</div>`},
+          {h:"椎間盤與神經根", html:`<p>椎間盤位於椎體之間,提供避震。突出的椎間盤可能壓迫<strong>神經根</strong>,造成沿皮節分布的放射痛/麻木(如腰椎 L5/S1 → 坐骨神經痛)。這屬神經放射痛,按摩可緩解周邊肌肉緊繃,但<strong>不能取代醫療診斷</strong>。</p>`}
+        ],
+        quiz: [
+          {q:"承重最高、最常發生下背痛的脊柱分段是?", opts:["頸椎","胸椎","腰椎","尾椎"], a:2, ex:"腰椎 L1–L5 椎體最大、承重最高,是下背痛重災區。"},
+          {q:"頸椎共有幾節?", opts:["5 節","7 節","12 節","9 節"], a:1, ex:"頸椎為 C1–C7 共 7 節;胸椎 12 節、腰椎 5 節。"},
+          {q:"圓肩、駝背、頭前傾的姿勢失衡常被稱為?", opts:["下交叉症候群","上交叉症候群","脊柱側彎","薦髂功能障礙"], a:1, ex:"上交叉症候群:胸大肌/上斜方緊、深層頸屈肌與菱形肌弱,形成圓肩駝背頭前傾。"},
+          {q:"頭前傾姿勢為何造成慢性頸肩痛?", opts:["與重量無關","頭部前移使頸部承重大增,肌群長期過勞","只影響外觀","會讓椎間盤增厚"], a:1, ex:"頭每前移約2.5cm,頸部等效負荷大增,上斜方與枕下肌群長期過勞而疼痛。"}
+        ]
+      },
+      {
+        id: "L2M2", title: "肩帶、骨盆與四肢骨", time: "12 分鐘",
+        summary: "認識肌肉附著的骨性地標——你的雙手要能在皮膚下『看見』它們。",
+        tags: ["骨骼", "觸診地標"],
+        lessons: [
+          {h:"肩帶 (Shoulder Girdle)", html:`<ul><li><strong>鎖骨</strong>:唯一連接上肢與軀幹的骨,前方易觸。</li><li><strong>肩胛骨</strong>:浮在背部的三角骨,有<em>肩峰、喙突、肩胛棘、內側緣</em>等地標——旋轉肌群與菱形肌、提肩胛的附著處。</li><li><strong>肱骨</strong>:上臂骨,大小結節是旋轉肌群止點。</li></ul>`},
+          {h:"骨盆 (Pelvis)", html:`<p>由<strong>髂骨、坐骨、恥骨</strong>癒合而成,加上薦骨。重要觸診地標:</p>
+            <ul><li><strong>髂前上棘 (ASIS)</strong>:骨盆前緣突起,評估骨盆前/後傾的關鍵。</li><li><strong>髂後上棘 (PSIS)</strong>:後方凹陷處的骨點,對應薦髂關節。</li><li><strong>坐骨結節</strong>:坐下時著力點,膕旁肌起點。</li><li><strong>髂嵴</strong>:腰方肌、臀肌、腹肌附著。</li></ul>`},
+          {h:"四肢主要長骨", html:`<table class="dtable">
+            <tr><th>上肢</th><td>肱骨(上臂)、橈骨(拇指側)、尺骨(小指側)</td></tr>
+            <tr><th>下肢</th><td>股骨(大腿,人體最長)、脛骨(小腿內側承重)、腓骨(外側)</td></tr>
+          </table>
+          <div class="callout tip"><div class="callout-title">觸診練習</div>能準確摸到 ASIS、PSIS、坐骨結節、肩胛內側緣,你就掌握了下背與肩頸按摩的「定位錨點」。</div>`}
+        ],
+        quiz: [
+          {q:"評估骨盆前傾 / 後傾時,最常用的前方骨性地標是?", opts:["坐骨結節","髂前上棘 (ASIS)","肩峰","股骨大轉子"], a:1, ex:"髂前上棘(ASIS)是骨盆前緣的突起,與 PSIS 連線可判斷骨盆傾斜。"},
+          {q:"膕旁肌(大腿後側)的起點骨性地標是?", opts:["髂嵴","坐骨結節","肩峰","脛骨粗隆"], a:1, ex:"膕旁肌起於坐骨結節,就是我們坐下時的著力骨點。"},
+          {q:"人體最長的骨頭是?", opts:["脛骨","肱骨","股骨","橈骨"], a:2, ex:"股骨(大腿骨)是人體最長、最強壯的長骨。"},
+          {q:"旋轉肌群、菱形肌、提肩胛肌主要附著在哪塊骨?", opts:["鎖骨","肋骨","肩胛骨","胸骨"], a:2, ex:"肩胛骨提供肩峰、喙突、肩胛棘、內側緣等多個地標,是上背眾多肌肉的附著處。"}
+        ]
+      },
+      {
+        id: "L2M3", title: "主要關節與活動度", time: "11 分鐘",
+        summary: "球窩、樞紐、滑動——關節型態決定可動方向,也決定哪裡容易受傷。",
+        tags: ["關節", "ROM"],
+        lessons: [
+          {h:"關節類型", html:`<table class="dtable">
+            <tr><th>球窩關節</th><td>肩、髖。活動度最大、最多方向。肩穩定度低易脫位;髖深而穩。</td></tr>
+            <tr><th>樞紐關節</th><td>肘、膝、指間。只做屈伸,單一平面。</td></tr>
+            <tr><th>滑動/平面關節</th><td>腕骨間、薦髂。小範圍滑移。</td></tr>
+            <tr><th>車軸關節</th><td>寰樞(頸部旋轉)、橈尺近端(前臂旋轉)。</td></tr>
+          </table>`},
+          {h:"肩 vs 髖的取捨", html:`<div class="callout key"><div class="callout-title">★ 活動度 ↔ 穩定度的權衡</div><ul><li><strong>肩關節</strong>:換來大活動度,代價是穩定度低,高度依賴旋轉肌群與軟組織——所以旋轉肌群是肩痛的常客。</li><li><strong>髖關節</strong>:窩深穩定,但僵硬時容易把代償轉嫁給<em>腰椎與膝</em>。</li></ul></div>`},
+          {h:"正常活動度概念 (ROM)", html:`<p>評估時比較<strong>主動 ROM</strong>(客戶自己動)與<strong>被動 ROM</strong>(你幫他動):</p><ul><li>主動受限、被動正常 → 多為<em>肌肉/肌力/疼痛</em>問題(按摩可著力)。</li><li>主動被動都受限 → 可能<em>關節囊或結構</em>限制(需評估是否轉介)。</li></ul>`}
+        ],
+        quiz: [
+          {q:"肩關節活動度大但容易受傷,主要原因是?", opts:["骨頭太重","窩淺、穩定度低,依賴軟組織","沒有韌帶","屬於樞紐關節"], a:1, ex:"肩是球窩關節但關節窩淺,用穩定度換來大活動度,高度依賴旋轉肌群等軟組織。"},
+          {q:"肘關節與膝關節屬於哪種關節?", opts:["球窩關節","樞紐關節","車軸關節","平面關節"], a:1, ex:"肘膝為樞紐關節,只在單一平面做屈伸。"},
+          {q:"客戶『主動抬手受限,但你幫他被動抬手正常』,最可能是?", opts:["關節囊沾黏","骨折","肌肉/肌力或疼痛問題","韌帶完全斷裂"], a:2, ex:"主動受限、被動正常,指向肌肉收縮、肌力或疼痛抑制,屬按摩可著力範圍。"},
+          {q:"髖關節僵硬時,常把代償轉嫁到哪些部位?", opts:["腰椎與膝","手腕","下巴","胸鎖關節"], a:0, ex:"髖活動度不足時,身體常以腰椎與膝代償,造成這些部位的二次疼痛。"}
+        ]
+      }
+    ]
+  },
+
+  /* ---------- LEVEL 3 ---------- */
+  {
+    id: "L3", badge: "第三階", title: "肌肉系統",
+    desc: "運動按摩最常處理的肌群:起止點、作用、常見問題與按摩重點。",
+    modules: [
+      {
+        id: "L3M1", title: "頸與肩的肌群", time: "16 分鐘",
+        summary: "上斜方、提肩胛、胸鎖乳突、斜角肌——現代人頸肩痛的四大主角。",
+        tags: ["頸肩", "肌肉"],
+        lessons: [
+          {h:"上斜方肌 (Upper Trapezius)", html:`<table class="dtable">
+            <tr><th>起 / 止</th><td>枕骨、頸椎棘突 → 鎖骨外側、肩峰</td></tr>
+            <tr><th>作用</th><td>上提肩胛、頸部側彎與後伸</td></tr>
+            <tr><th>常見問題</th><td>聳肩、壓力、久坐打字 → 緊繃、激痛點</td></tr>
+            <tr><th>轉移痛</th><td><em>沿頸側上行到太陽穴 → 頭痛</em>(典型!)</td></tr>
+            <tr><th>按摩重點</th><td>捏揉、避免暴力深壓;搭配放鬆胸大肌(拮抗)</td></tr>
+          </table>`},
+          {h:"提肩胛肌 (Levator Scapulae)", html:`<table class="dtable">
+            <tr><th>起 / 止</th><td>C1–C4 橫突 → 肩胛骨上角</td></tr>
+            <tr><th>作用</th><td>上提肩胛、頸部側彎</td></tr>
+            <tr><th>常見問題</th><td>「落枕」、轉頭卡卡;痛點常在<strong>肩胛骨上角</strong></td></tr>
+            <tr><th>按摩重點</th><td>定位肩胛上角,沿肌束方向鬆解</td></tr>
+          </table>`},
+          {h:"胸鎖乳突肌 (SCM)", html:`<table class="dtable">
+            <tr><th>起 / 止</th><td>胸骨、鎖骨 → 顳骨乳突</td></tr>
+            <tr><th>作用</th><td>單側:頭轉向對側;雙側:低頭</td></tr>
+            <tr><th>轉移痛</th><td><em>投射到臉部、額頭、眼後</em>,易被誤認偏頭痛/眼睛問題</td></tr>
+            <tr><th>注意</th><td>前方有頸動脈,只用指腹輕捏,<strong>絕不深壓兩側</strong></td></tr>
+          </table>`},
+          {h:"斜角肌 (Scalenes)", html:`<table class="dtable">
+            <tr><th>位置</th><td>頸側深層,連到第 1、2 肋</td></tr>
+            <tr><th>作用</th><td>頸部側彎、輔助呼吸(上提肋骨)</td></tr>
+            <tr><th>臨床</th><td>緊繃可壓迫臂神經叢 →<em>手臂麻、胸廓出口症候群</em></td></tr>
+          </table>
+          <div class="callout key"><div class="callout-title">★ 串連</div>「頸肩痛+頭痛+手麻」常常不是三個病,而是上斜方+SCM+斜角肌這組緊繃的不同表現。</div>`}
+        ],
+        quiz: [
+          {q:"客戶慢性頸肩緊繃,並抱怨太陽穴頭痛,最可能涉及的肌肉是?", opts:["比目魚肌","上斜方肌","臀大肌","股四頭肌"], a:1, ex:"上斜方肌激痛點的典型轉移模式正是沿頸側上行到太陽穴造成頭痛。"},
+          {q:"按摩胸鎖乳突肌(SCM)時最重要的安全注意是?", opts:["要用手肘深壓","可雙側同時深壓","前方有頸動脈,只輕捏勿深壓兩側","要按到客戶喊痛"], a:2, ex:"SCM 前方鄰近頸動脈,須以指腹輕捏單側、避免兩側深壓。"},
+          {q:"提肩胛肌的激痛點/痛點最常出現在?", opts:["肩胛骨下角","肩胛骨上角","胸骨","髂嵴"], a:1, ex:"提肩胛肌止於肩胛骨上角,落枕與轉頭受限時痛點常在此。"},
+          {q:"斜角肌緊繃可能壓迫臂神經叢,造成?", opts:["膝蓋痛","手臂麻木(胸廓出口症候群)","足底痛","頭暈"], a:1, ex:"斜角肌間隙是臂神經叢與鎖骨下動脈通道,緊繃可致手臂麻木,即胸廓出口症候群之一。"}
+        ]
+      },
+      {
+        id: "L3M2", title: "背部與核心肌群", time: "15 分鐘",
+        summary: "豎脊肌、腰方肌、背闊肌、菱形肌——撐起脊柱、也最常喊累的一群。",
+        tags: ["背部", "核心"],
+        lessons: [
+          {h:"豎脊肌群 (Erector Spinae)", html:`<table class="dtable">
+            <tr><th>組成</th><td>髂肋肌、最長肌、棘肌三柱,沿脊柱兩側縱走</td></tr>
+            <tr><th>作用</th><td>脊柱伸展、維持直立、控制前彎離心</td></tr>
+            <tr><th>常見問題</th><td>久坐久站、彎腰搬重 → 整片緊繃僵硬</td></tr>
+            <tr><th>按摩重點</th><td>沿脊柱兩側(<strong>避開棘突骨頭與腎臟區重壓</strong>)長推</td></tr>
+          </table>`},
+          {h:"腰方肌 (Quadratus Lumborum, QL)", html:`<table class="dtable">
+            <tr><th>起 / 止</th><td>髂嵴 → 第 12 肋與腰椎橫突</td></tr>
+            <tr><th>作用</th><td>側彎腰、提髖、穩定腰椎</td></tr>
+            <tr><th>臨床</th><td><em>「深層下背痛」的隱形主角</em>;久站、長短腳、單側出力易緊</td></tr>
+            <tr><th>轉移痛</th><td>投射到髂嵴、薦髂關節、臀上部</td></tr>
+          </table>`},
+          {h:"背闊肌 (Latissimus Dorsi)", html:`<ul><li>大片三角肌,從下背筋膜、髂嵴拉到肱骨。作用:肩內收、內旋、後伸(划船、引體向上)。</li><li>緊繃會限制<strong>過頭舉手</strong>,並牽動下背。</li></ul>`},
+          {h:"菱形肌 (Rhomboids)", html:`<ul><li>連接脊柱與肩胛內側緣,使肩胛後收。</li><li>圓肩族群常被<em>拉長而無力</em>,痛點在肩胛內側緣與脊柱之間——常見「膏肓痛」。</li></ul>
+          <div class="callout tip"><div class="callout-title">姿勢邏輯</div>菱形肌痛常不是「太緊」而是「被胸大肌拉長後過勞」。除了鬆菱形肌,更要放鬆<strong>緊縮的胸大肌</strong>並強化後收——這就是評估『真正來源』的思路。</div>`}
+        ],
+        quiz: [
+          {q:"被稱為『深層下背痛隱形主角』、起於髂嵴止於第12肋與腰椎橫突的肌肉是?", opts:["背闊肌","腰方肌 (QL)","菱形肌","豎脊肌"], a:1, ex:"腰方肌(QL)位於深層,久站、長短腳、單側出力易緊,是深層下背痛常見來源。"},
+          {q:"按摩豎脊肌時應避免?", opts:["沿脊柱兩側長推","重壓棘突骨頭與腎臟區","放鬆整片肌肉","配合呼吸"], a:1, ex:"應沿脊柱兩側肌肉操作,避開正中棘突骨頭與兩側腎臟區的重壓。"},
+          {q:"圓肩族群的菱形肌痛,根本處理思路是?", opts:["只用力按菱形肌","同時放鬆被縮短的胸大肌並強化後收","完全不碰","加強內旋"], a:1, ex:"菱形肌常是被胸大肌拉長而過勞,需放鬆前側胸大肌、強化後收肌群才治本。"},
+          {q:"背闊肌緊繃最直接限制的動作是?", opts:["蹲下","過頭舉手","低頭","踮腳"], a:1, ex:"背闊肌使肩內收/內旋/後伸,緊繃會限制過頭舉手並牽動下背。"}
+        ]
+      },
+      {
+        id: "L3M3", title: "肩關節與手臂肌群", time: "16 分鐘",
+        summary: "旋轉肌群(SITS)、三角肌、二頭三頭——肩痛十有八九與旋轉肌群有關。",
+        tags: ["肩袖", "手臂"],
+        lessons: [
+          {h:"旋轉肌群 SITS", html:`<table class="dtable">
+            <tr><th>棘上肌 S</th><td>外展起始 0–15°;<strong>最常受傷/夾擠</strong>的肩袖肌</td></tr>
+            <tr><th>棘下肌 I</th><td>外旋;<em>激痛點投射到肩前深處與手臂外側</em></td></tr>
+            <tr><th>小圓肌 T</th><td>外旋,輔助棘下肌</td></tr>
+            <tr><th>肩胛下肌 S</th><td>內旋;位於肩胛骨前面,緊繃限制外旋(五十肩常見)</td></tr>
+          </table>
+          <div class="callout key"><div class="callout-title">★ 為什麼肩痛先想到旋轉肌群</div>它們是肩關節的「動態穩定器」。肩窩淺,全靠這四條把肱骨頭穩在窩內。任一條失能,就出現夾擠、無力或疼痛。<em>客戶喊「肩前痛」,來源常在背後的棘下肌。</em></div>`},
+          {h:"三角肌 (Deltoid)", html:`<ul><li>前束(屈/內旋)、中束(外展主力)、後束(伸/外旋)。</li><li>覆蓋肩外側,負責手臂抬起;痛點影響整個抬手動作。</li></ul>`},
+          {h:"肱二頭肌 / 肱三頭肌", html:`<table class="dtable">
+            <tr><th>二頭肌</th><td>屈肘、前臂旋後;長頭肌腱穿過肩前溝,<em>肩前痛常與二頭長頭肌腱炎有關</em></td></tr>
+            <tr><th>三頭肌</th><td>伸肘;長頭跨肩,過度使用(撐推)易緊</td></tr>
+          </table>`},
+          {h:"夾擠的邏輯", html:`<div class="callout tip"><div class="callout-title">疼痛來源推理</div>「手抬到一半(60–120°)肩外側痛」=典型<strong>夾擠</strong>。可能是棘上肌肌腱在肩峰下被夾。處理不是猛壓痛點,而是:鬆解過緊的上斜方/胸小肌、恢復肩胛節律、強化下斜方與旋轉肌群。</div>`}
+        ],
+        quiz: [
+          {q:"旋轉肌群(SITS)中,負責外展起始0–15度、最常受傷的是?", opts:["肩胛下肌","棘上肌","小圓肌","三角肌"], a:1, ex:"棘上肌啟動外展前段,行經肩峰下空間,最易發生夾擠與肌腱病變。"},
+          {q:"客戶抱怨『肩前痛』,但來源常見於?", opts:["臀中肌","背後的棘下肌(轉移痛)","脛前肌","咬肌"], a:1, ex:"棘下肌激痛點的轉移痛會投射到肩前深處與手臂,容易被誤認為單純肩前問題。"},
+          {q:"手臂外展到 60–120 度肩外側痛,最典型對應?", opts:["五十肩末期","肩夾擠症候群","肘隧道症候群","胸廓出口"], a:1, ex:"60–120° 的疼痛弧是肩夾擠的典型表現,常與棘上肌腱在肩峰下受夾有關。"},
+          {q:"旋轉肌群對肩關節最重要的功能是?", opts:["提供爆發力","作為動態穩定器把肱骨頭穩在淺窩內","負責前臂旋轉","控制呼吸"], a:1, ex:"肩窩淺,旋轉肌群是動態穩定器,任一條失能即造成夾擠或不穩。"}
+        ]
+      },
+      {
+        id: "L3M4", title: "髖與臀部肌群", time: "16 分鐘",
+        summary: "臀大中小、梨狀肌、髂腰肌——下背與坐骨神經痛的兵家必爭之地。",
+        tags: ["髖臀", "下背"],
+        lessons: [
+          {h:"臀大肌 / 臀中肌 / 臀小肌", html:`<table class="dtable">
+            <tr><th>臀大肌</th><td>髖伸展、外旋主力(爬樓、起立、跑步推進)。久坐者常無力。</td></tr>
+            <tr><th>臀中肌</th><td>髖外展、<strong>單腳站立時穩定骨盆</strong>。無力 → 走路骨盆掉、膝內扣。<em>下背/側髖痛常見來源。</em></td></tr>
+            <tr><th>臀小肌</th><td>深層,外展/內旋;<em>激痛點轉移痛酷似坐骨神經痛</em>(沿腿外/後側下行)。</td></tr>
+          </table>`},
+          {h:"梨狀肌 (Piriformis)", html:`<table class="dtable">
+            <tr><th>位置</th><td>臀深層,薦骨 → 股骨大轉子</td></tr>
+            <tr><th>作用</th><td>髖外旋(屈髖時轉為外展)</td></tr>
+            <tr><th>臨床</th><td>坐骨神經多從其下方(部分人穿過)通過。緊繃 →<em>梨狀肌症候群</em>,壓迫坐骨神經 → 臀深部痛、腿後麻</td></tr>
+          </table>`},
+          {h:"髂腰肌 (Iliopsoas)", html:`<table class="dtable">
+            <tr><th>組成</th><td>腰大肌(腰椎)+ 髂肌(髂窩)→ 股骨小轉子</td></tr>
+            <tr><th>作用</th><td>屈髖主力;連接<strong>脊柱與腿</strong>的唯一肌肉</td></tr>
+            <tr><th>臨床</th><td>久坐縮短 → 骨盆前傾、腰椎前凸<em>過度</em> → 下背痛;轉移痛沿單側下背直行</td></tr>
+          </table>
+          <div class="callout key"><div class="callout-title">★ 下背痛的『前側嫌疑犯』</div>很多「下背痛」其實是<strong>髂腰肌</strong>緊縮把腰椎往前拉。只按後側豎脊肌效果有限,要評估並鬆解前側的髂腰肌。</div>`},
+          {h:"闊筋膜張肌 (TFL) 與髂脛束", html:`<ul><li>TFL 在髖前外側,連到<strong>髂脛束 (ITB)</strong>下行到膝外。</li><li>緊繃 → 膝外側痛(跑者膝/ITB 症候群)、側髖痛。常與臀中肌無力互為因果。</li></ul>`}
+        ],
+        quiz: [
+          {q:"哪塊臀肌的激痛點轉移痛最容易被誤認為『坐骨神經痛』?", opts:["臀大肌","臀小肌","闊筋膜張肌","梨狀肌以外都不會"], a:1, ex:"臀小肌激痛點轉移痛沿腿外/後側下行,與坐骨神經痛極為相似,是經典『假性坐骨神經痛』來源。"},
+          {q:"連接脊柱與大腿、久坐縮短會造成骨盆前傾與下背痛的肌肉是?", opts:["髂腰肌","背闊肌","臀大肌","腓腸肌"], a:0, ex:"髂腰肌是唯一連接脊柱與腿的肌肉,久坐縮短把腰椎前拉,是下背痛的前側嫌疑犯。"},
+          {q:"單腳站立時負責穩定骨盆、無力會導致走路骨盆掉與膝內扣的是?", opts:["臀中肌","梨狀肌","髂腰肌","股四頭肌"], a:0, ex:"臀中肌是單腳站立的骨盆穩定器,無力會出現 Trendelenburg 步態與膝外翻、側髖/下背痛。"},
+          {q:"梨狀肌症候群造成臀深痛與腿後麻的機轉是?", opts:["壓迫股神經","緊繃壓迫穿行的坐骨神經","拉斷韌帶","壓迫頸神經"], a:1, ex:"坐骨神經多從梨狀肌下方通過(部分人穿過),梨狀肌緊繃即壓迫坐骨神經。"}
+        ]
+      },
+      {
+        id: "L3M5", title: "大腿與小腿肌群", time: "15 分鐘",
+        summary: "股四頭、膕旁、內收肌、腓腸/比目魚——膝痛、足底與運動傷害的下游。",
+        tags: ["下肢", "肌肉"],
+        lessons: [
+          {h:"股四頭肌 (Quadriceps)", html:`<ul><li>股直肌(跨髖膝)+ 股外/中/內側肌。作用:伸膝;股直肌也屈髖。</li><li>緊繃拉扯髕骨 →<em>膝前痛/髕骨疼痛症候群</em>。股內側斜肌(VMO)無力與膝痛高度相關。</li></ul>`},
+          {h:"膕旁肌 (Hamstrings)", html:`<table class="dtable">
+            <tr><th>組成</th><td>股二頭肌、半腱肌、半膜肌</td></tr>
+            <tr><th>作用</th><td>屈膝、伸髖;跑步減速的關鍵</td></tr>
+            <tr><th>臨床</th><td>易拉傷(衝刺);緊繃牽動骨盆後傾,與下背痛(淺背線)相連</td></tr>
+          </table>`},
+          {h:"內收肌群 (Adductors)", html:`<ul><li>大腿內側,使腿併攏、穩定骨盆。</li><li>「鼠蹊拉傷」常是內收肌;久坐者也常緊。</li></ul>`},
+          {h:"小腿:腓腸肌 / 比目魚肌", html:`<table class="dtable">
+            <tr><th>腓腸肌</th><td>跨膝與踝、淺層,爆發蹬地;激痛點轉移到足弓/足底</td></tr>
+            <tr><th>比目魚肌</th><td>深層、只跨踝,耐力站立;<em>「第二顆心臟」幫助靜脈回流</em>;轉移痛可達<strong>足跟</strong></td></tr>
+            <tr><th>脛前肌</th><td>背屈、抬腳尖;緊繃/過勞 → 脛前疼痛(脛痛症)</td></tr>
+          </table>
+          <div class="callout key"><div class="callout-title">★ 足跟痛的上游</div>常被當成足底筋膜炎的足跟痛,來源可能是<strong>比目魚肌與腓腸肌</strong>的激痛點與緊繃。只處理腳底常無效——往上游找。</div>`}
+        ],
+        quiz: [
+          {q:"被稱為小腿『第二顆心臟』、幫助下肢靜脈回流的肌肉是?", opts:["脛前肌","比目魚肌","股四頭肌","內收肌"], a:1, ex:"比目魚肌的泵浦作用協助靜脈血回流心臟,故有第二顆心臟之稱。"},
+          {q:"膝前痛/髕骨疼痛常與哪塊肌肉的張力與VMO無力有關?", opts:["膕旁肌","股四頭肌","腓腸肌","梨狀肌"], a:1, ex:"股四頭(尤其外側緊、內側VMO弱)會使髕骨軌跡偏移,造成膝前痛。"},
+          {q:"被當作足底筋膜炎的足跟痛,常見的上游肌肉來源是?", opts:["腓腸肌與比目魚肌","股直肌","上斜方肌","髂腰肌"], a:0, ex:"小腿後肌群的緊繃與激痛點可轉移至足跟/足底,只處理腳底常無效。"},
+          {q:"膕旁肌緊繃為何與下背痛相關?", opts:["它連到頸椎","使骨盆後傾並屬淺背線,牽動下背","壓迫股神經","與下背完全無關"], a:1, ex:"膕旁肌使骨盆後傾、且屬淺背線一環,緊繃會沿鏈牽動下背張力。"}
+        ]
+      }
+    ]
+  },
+
+  /* ---------- LEVEL 4 ---------- */
+  {
+    id: "L4", badge: "第四階", title: "經絡與穴位",
+    desc: "十二正經、任督二脈與運動按摩常用穴位——東方系統如何看待氣血與疼痛。",
+    modules: [
+      {
+        id: "L4M1", title: "經絡總論與氣血", time: "13 分鐘",
+        summary: "經絡是什麼、十二正經如何首尾相連、運動按摩怎麼用。",
+        tags: ["經絡", "總論"],
+        lessons: [
+          {h:"經絡系統概觀", html:`<p>中醫認為<strong>經絡</strong>是氣血運行、聯繫臟腑與體表的通道。主幹為<em>十二正經</em>(對應臟腑),再加<em>奇經八脈</em>(以任、督二脈最重要)。</p>
+            <div class="callout tip"><div class="callout-title">給按摩師的務實觀點</div>無論你如何看待「氣」,經絡與穴位在實務上提供了一套<strong>高效的體表定位地圖</strong>:許多常用穴位恰好落在神經、肌肉交界或激痛點好發處。把它當作另一套座標系來用。</div>`},
+          {h:"十二正經的命名與分類", html:`<table class="dtable">
+            <tr><th>手三陰</th><td>肺經、心包經、心經(走手臂內側)</td></tr>
+            <tr><th>手三陽</th><td>大腸經、三焦經、小腸經(走手臂外側)</td></tr>
+            <tr><th>足三陽</th><td>胃經、膽經、膀胱經(走腿外/後側)</td></tr>
+            <tr><th>足三陰</th><td>脾經、肝經、腎經(走腿內側)</td></tr>
+          </table>`},
+          {h:"氣血流注(子午流注)概念", html:`<p>十二經氣血按時辰循環、首尾相接,形成<strong>如環無端</strong>的循環(肺→大腸→胃→脾→心→小腸→膀胱→腎→心包→三焦→膽→肝→回肺)。實務上幫助你記憶經脈順序與表裡配對。</p>
+            <ul><li><strong>陰經</strong>多走肢體<em>內側</em>、連臟;<strong>陽經</strong>多走<em>外側</em>、連腑。</li><li>「不通則痛,通則不痛」——按摩疏通經絡氣血,與西醫鬆解筋膜、促進循環的目標相呼應。</li></ul>`}
+        ],
+        quiz: [
+          {q:"奇經八脈中,對按摩最重要、需優先掌握的兩條是?", opts:["沖脈與帶脈","任脈與督脈","陰維與陽維","陰蹻與陽蹻"], a:1, ex:"任脈(身體前正中)與督脈(後正中)是奇經八脈中最重要、最常用的兩脈。"},
+          {q:"走在四肢『內側』、連屬臟的經絡屬於?", opts:["陽經","陰經","奇經","絡脈"], a:1, ex:"陰經多走肢體內側、連屬五臟;陽經走外側、連屬六腑。"},
+          {q:"對運動按摩師而言,經絡穴位最務實的價值是?", opts:["取代解剖學","提供一套高效的體表定位地圖","只用於針灸","與肌肉無關"], a:1, ex:"許多常用穴位落在神經肌肉交界或激痛點好發處,可作為另一套定位座標系使用。"},
+          {q:"十二經氣血『如環無端』的特性,實務上幫助按摩師?", opts:["記憶經脈順序與表裡配對","計算體重","判斷骨折","測量血壓"], a:0, ex:"流注循環幫助記憶十二經順序與臟腑表裡關係。"}
+        ]
+      },
+      {
+        id: "L4M2", title: "手部經絡(三陰三陽)", time: "14 分鐘",
+        summary: "肺、心包、心、大腸、三焦、小腸——手臂與肩頸痛常用。",
+        tags: ["手經", "上肢"],
+        lessons: [
+          {h:"手三陰(內側)", html:`<table class="dtable">
+            <tr><th>肺經</th><td>胸→上臂內側前緣→拇指。常用:<em>尺澤</em>(肘橫紋)、<em>列缺</em>(腕)。咳喘、上肢前緣。</td></tr>
+            <tr><th>心包經</th><td>胸→上臂內側中線→中指。常用:<em>內關</em>(腕橫紋上2寸)——止吐、安神、胸悶。</td></tr>
+            <tr><th>心經</th><td>腋→上臂內側後緣→小指。常用:<em>神門</em>(腕)。安神。</td></tr>
+          </table>`},
+          {h:"手三陽(外側)", html:`<table class="dtable">
+            <tr><th>大腸經</th><td>食指→手臂外側前緣→肩→鼻翼。常用:<em>合谷</em>(虎口)——止痛要穴;<em>曲池</em>(肘)。</td></tr>
+            <tr><th>三焦經</th><td>無名指→手臂外側中線→肩→耳。常用:<em>外關</em>(腕背)——側頭、肩臂痛。</td></tr>
+            <tr><th>小腸經</th><td>小指→手臂外側後緣→肩胛→耳。常用:<em>後谿</em>、<em>天宗</em>(肩胛中央,肩背痛要穴)。</td></tr>
+          </table>`},
+          {h:"運動按摩串連", html:`<div class="callout key"><div class="callout-title">★ 對應肌肉</div><ul><li><strong>天宗</strong>(小腸經)幾乎正落在<em>棘下肌</em>上——肩痛按此常找到激痛點。</li><li><strong>合谷</strong>是全身止痛要穴,頭面、上肢痛皆可用(<em>孕婦慎用</em>)。</li><li><strong>內關 / 外關</strong>內外相對,腕部與前臂不適常配對使用。</li></ul></div>`}
+        ],
+        quiz: [
+          {q:"位於肩胛骨中央、幾乎正落在棘下肌上的肩背痛要穴是?", opts:["合谷","天宗","內關","曲池"], a:1, ex:"天宗穴(小腸經)位於肩胛中央,與棘下肌位置重合,是肩背痛常用要穴。"},
+          {q:"位於虎口、被視為全身止痛要穴(孕婦慎用)的是?", opts:["神門","合谷","外關","尺澤"], a:1, ex:"合谷(大腸經)是著名止痛要穴,頭面與上肢痛常用;孕婦應慎用。"},
+          {q:"手三陰經走在手臂的哪一側?", opts:["外側","內側","背側","只走手掌"], a:1, ex:"手三陰(肺/心包/心)走手臂內側;手三陽走外側。"},
+          {q:"位於腕橫紋上約2寸、常用於止吐安神胸悶的穴位是?", opts:["內關","合谷","天宗","後谿"], a:0, ex:"內關(心包經)在腕橫紋上2寸,常用於止吐、安神、緩解胸悶。"}
+        ]
+      },
+      {
+        id: "L4M3", title: "足部經絡(三陰三陽)", time: "14 分鐘",
+        summary: "胃、膽、膀胱、脾、肝、腎——下背、髖腿與膝踝痛的主力經絡。",
+        tags: ["足經", "下肢"],
+        lessons: [
+          {h:"足三陽(外/後側)", html:`<table class="dtable">
+            <tr><th>胃經</th><td>面→胸腹→腿前外→第2趾。常用:<em>足三里</em>(膝下3寸)——強壯保健、腸胃、下肢。</td></tr>
+            <tr><th>膽經</th><td>頭側→體側→腿外側→第4趾。常用:<em>風池</em>(後頸)、<em>肩井</em>(肩)、<em>環跳</em>(臀)、<em>陽陵泉</em>(膝外下,筋之會)。</td></tr>
+            <tr><th>膀胱經</th><td>頭頂→<strong>背部脊柱兩側兩條線</strong>→腿後→小趾。常用:<em>委中</em>(膕窩,腰背痛要穴)、<em>承山</em>(小腿後,抽筋/足跟)。</td></tr>
+          </table>`},
+          {h:"足三陰(內側)", html:`<table class="dtable">
+            <tr><th>脾經</th><td>大趾→腿內側前→腹胸。常用:<em>三陰交</em>(內踝上3寸,婦科/泌尿,<em>孕婦慎用</em>)、<em>陰陵泉</em>(祛濕)。</td></tr>
+            <tr><th>肝經</th><td>大趾→腿內側中→脅。常用:<em>太衝</em>(足背,疏肝、頭痛、情緒)。</td></tr>
+            <tr><th>腎經</th><td>足底→腿內側後→胸腹。常用:<em>太谿</em>(內踝後)、<em>湧泉</em>(足底)。</td></tr>
+          </table>`},
+          {h:"運動按摩串連", html:`<div class="callout key"><div class="callout-title">★ 對應肌肉/臨床</div><ul><li><strong>膀胱經第一側線</strong>幾乎與<em>豎脊肌</em>重疊,從上到下的「背俞穴」是背部按摩的天然路線。</li><li><strong>委中</strong>(膕窩)是「腰背委中求」——下背痛遠端取穴;但膕窩有神經血管,手法宜輕。</li><li><strong>承山</strong>正在腓腸肌與比目魚肌交界,小腿抽筋與足跟痛常用。</li><li><strong>陽陵泉</strong>為「筋會」,各種筋(肌腱)問題的常用穴。</li></ul></div>`}
+        ],
+        quiz: [
+          {q:"古訣『腰背委中求』,委中穴位於?", opts:["膝外側","膕窩(膝後正中)","內踝後","足底"], a:1, ex:"委中(膀胱經)在膕窩正中,是下背腰痛的遠端要穴;但該處有神經血管,手法須輕。"},
+          {q:"沿背部脊柱兩側循行、與豎脊肌幾乎重疊的經絡是?", opts:["胃經","膽經","膀胱經","脾經"], a:2, ex:"膀胱經第一側線沿脊柱兩側下行,與豎脊肌重疊,背俞穴是背部按摩的天然路線。"},
+          {q:"位於小腿後腓腸肌與比目魚肌交界、常用於抽筋與足跟痛的穴位是?", opts:["承山","足三里","三陰交","太衝"], a:0, ex:"承山(膀胱經)正在小腿後肌交界處,是抽筋、足跟與小腿緊繃常用穴。"},
+          {q:"被稱為『筋會』、各種肌腱問題常用、位於膝外下方的穴位是?", opts:["陽陵泉","委中","環跳","風池"], a:0, ex:"陽陵泉(膽經)為八會穴之筋會,膝外側腓骨頭前下方,廣用於筋(肌腱)問題。"}
+        ]
+      },
+      {
+        id: "L4M4", title: "任督二脈與常用要穴", time: "12 分鐘",
+        summary: "前正中任脈、後正中督脈,以及運動按摩最值得記住的十個穴。",
+        tags: ["任督", "要穴"],
+        lessons: [
+          {h:"任脈與督脈", html:`<table class="dtable">
+            <tr><th>任脈</th><td>身體<strong>前正中線</strong>,會陰→下巴。「陰脈之海」,主一身之陰。常用:關元、氣海、膻中(胸,寬胸)。</td></tr>
+            <tr><th>督脈</th><td>身體<strong>後正中線</strong>,尾骨→頭頂→上唇。「陽脈之海」,主一身之陽、與脊柱關係密切。常用:命門(腰)、大椎(C7下,頸肩)、百會(頭頂)。</td></tr>
+          </table>`},
+          {h:"運動按摩十大常用穴速記", html:`<div class="card-row">
+            <div class="info-card"><h4>風池</h4><div class="ic-sub">膽經 · 後頸</div><p>頭痛、頸僵、眼疲勞</p></div>
+            <div class="info-card"><h4>肩井</h4><div class="ic-sub">膽經 · 肩</div><p>肩頸緊繃(孕婦慎)</p></div>
+            <div class="info-card"><h4>大椎</h4><div class="ic-sub">督脈 · C7下</div><p>頸肩、退熱</p></div>
+            <div class="info-card"><h4>天宗</h4><div class="ic-sub">小腸經 · 肩胛</div><p>肩背痛(棘下肌)</p></div>
+            <div class="info-card"><h4>合谷</h4><div class="ic-sub">大腸經 · 虎口</div><p>止痛(孕婦慎)</p></div>
+            <div class="info-card"><h4>委中</h4><div class="ic-sub">膀胱經 · 膕窩</div><p>下背腰痛</p></div>
+            <div class="info-card"><h4>環跳</h4><div class="ic-sub">膽經 · 臀</div><p>坐骨神經/髖(梨狀肌)</p></div>
+            <div class="info-card"><h4>陽陵泉</h4><div class="ic-sub">膽經 · 膝外</div><p>筋會,肌腱問題</p></div>
+            <div class="info-card"><h4>足三里</h4><div class="ic-sub">胃經 · 膝下</div><p>保健、下肢、腸胃</p></div>
+            <div class="info-card"><h4>承山</h4><div class="ic-sub">膀胱經 · 小腿</div><p>抽筋、足跟</p></div>
+          </div>`},
+          {h:"阿是穴的觀念", html:`<div class="callout key"><div class="callout-title">★ 阿是穴 = 激痛點的東方版本</div>「以痛為腧」——哪裡按下去特別痠痛、客戶喊「啊~是這裡!」,那裡就是阿是穴。這個概念與西方<strong>激痛點(trigger point)</strong>高度重疊。下一階我們就深入激痛點。</div>`}
+        ],
+        quiz: [
+          {q:"位於身體後正中線、被稱為『陽脈之海』的是?", opts:["任脈","督脈","帶脈","沖脈"], a:1, ex:"督脈走後正中線(尾骨→頭頂),為陽脈之海,與脊柱關係密切。"},
+          {q:"『以痛為腧』、哪裡痠痛明顯就取哪裡的穴位概念稱為?", opts:["背俞穴","原穴","阿是穴","八會穴"], a:2, ex:"阿是穴即以痛為腧的取穴法,與西方激痛點概念高度重疊。"},
+          {q:"位於第7頸椎棘突下、常用於頸肩與退熱的督脈穴是?", opts:["大椎","命門","百會","膻中"], a:0, ex:"大椎在 C7 棘突下,是頸肩問題與退熱常用要穴。"},
+          {q:"下列哪些穴位對孕婦應特別謹慎?", opts:["足三里、太谿","合谷、肩井、三陰交","風池、天宗","承山、委中"], a:1, ex:"合谷、肩井、三陰交等具強烈活血/下行作用的穴位,孕婦應慎用。"}
+        ]
+      }
+    ]
+  },
+
+  /* ---------- LEVEL 5 ---------- */
+  {
+    id: "L5", badge: "第五階", title: "激痛點與轉移痛",
+    desc: "你最需要的一課:為什麼『痛的地方』往往不是『問題的地方』。",
+    modules: [
+      {
+        id: "L5M1", title: "激痛點是什麼", time: "14 分鐘",
+        summary: "肌筋膜激痛點的本質、緊繃帶、跳動反應,以及活化 vs 潛伏。",
+        tags: ["激痛點", "核心"],
+        lessons: [
+          {h:"定義", html:`<p><strong>肌筋膜激痛點 (Myofascial Trigger Point)</strong> 是骨骼肌內一個<em>高度敏感的硬結</em>,位於可觸摸的<strong>緊繃帶 (taut band)</strong> 上。按壓時:</p>
+            <ul><li>產生<strong>局部壓痛</strong>,常伴隨<strong>轉移痛</strong>(投射到固定的遠處)。</li><li>可能引發<strong>局部抽動反應 (local twitch response)</strong>——肌纖維跳一下。</li><li>客戶常有「<em>啊~就是這裡!</em>」的認痛反應(jump sign)。</li></ul>`},
+          {h:"活化 vs 潛伏", html:`<table class="dtable">
+            <tr><th>活化激痛點</th><td>自發疼痛、休息也痛、明顯轉移痛——客戶<em>正在抱怨</em>的痛。</td></tr>
+            <tr><th>潛伏激痛點</th><td>平常不痛,按壓才痛;會造成<strong>肌肉緊繃、無力、活動度下降</strong>。壓力/過勞時可轉為活化。</td></tr>
+          </table>`},
+          {h:"為什麼會形成", html:`<ul><li>急性過載(突然搬重)、慢性過勞(久坐固定姿勢)、直接創傷、寒冷、情緒壓力。</li><li>主流假說:神經肌肉接合處乙醯膽鹼過量 → 局部肌節持續收縮 → 局部缺血缺氧、代謝廢物堆積 → 敏化致痛(<em>能量危機假說</em>)。</li></ul>
+            <div class="callout key"><div class="callout-title">★ 與阿是穴、與筋膜的關係</div>激痛點 ≈ 阿是穴(東方);而緊繃帶又透過筋膜把張力傳到遠處。三個系統指向同一件事:<strong>痛點與來源可以分離</strong>。</div>`},
+          {h:"基本處置原則", html:`<div class="callout tip"><div class="callout-title">手法概念</div><ul><li><strong>缺血性按壓</strong>:持續適度按壓激痛點 30–90 秒,等待「鬆開/痛感下降」。</li><li>搭配<strong>伸展</strong>、熱敷、補水。</li><li>痛感分級控制在客戶可忍受(約 6–7/10),<em>不是越痛越好</em>。</li><li>處理後找出<strong>長期成因</strong>(姿勢、動作、壓力),否則會復發。</li></ul></div>`}
+        ],
+        quiz: [
+          {q:"激痛點位於肌肉中可觸摸的什麼結構上?", opts:["肌腱","緊繃帶 (taut band)","骨膜","關節囊"], a:1, ex:"激痛點是位於緊繃帶上的高敏感硬結,按壓可引發局部與轉移痛。"},
+          {q:"平常不痛、按壓才痛,但會造成肌肉緊繃無力與活動度下降的是?", opts:["活化激痛點","潛伏激痛點","牽涉痛","紅旗徵象"], a:1, ex:"潛伏激痛點平時無自發痛,卻影響肌肉功能,壓力過勞時可轉為活化。"},
+          {q:"缺血性按壓處理激痛點的合理痛感與時間是?", opts:["10/10、越痛越好、5秒","可忍受約6-7/10、持續約30-90秒","完全不痛、1秒","必須讓客戶哭"], a:1, ex:"應控制在客戶可忍受(約6-7/10),持續30-90秒等待鬆開,並非越痛越好。"},
+          {q:"處理完激痛點後最重要的一步是?", opts:["立刻結束","找出並處理長期成因(姿勢/動作/壓力)","只做冰敷","換另一隻手"], a:1, ex:"不處理姿勢、動作、壓力等長期成因,激痛點會復發。"}
+        ]
+      },
+      {
+        id: "L5M2", title: "上半身轉移痛地圖", time: "16 分鐘",
+        summary: "頭痛、肩臂痛、『手麻』的真正肌肉來源——背起來,臨床立刻用得到。",
+        tags: ["轉移痛", "上半身"],
+        lessons: [
+          {h:"核心對照表", html:`<table class="dtable">
+            <tr><th>上斜方肌</th><td>→ 沿頸側上行到<strong>太陽穴 / 同側頭部</strong>(最常見的緊張型頭痛來源)</td></tr>
+            <tr><th>胸鎖乳突肌</th><td>→ <strong>額頭、眼後、臉頰、耳後</strong>;可致頭暈、視覺模糊感</td></tr>
+            <tr><th>提肩胛肌</th><td>→ 頸根與<strong>肩胛內上角</strong>,轉頭受限</td></tr>
+            <tr><th>枕下肌群</th><td>→ <strong>從後腦到眼睛</strong>的「穿透性」頭痛</td></tr>
+            <tr><th>棘下肌</th><td>→ <strong>肩前深處</strong>與上臂前外側(易誤認肩前病灶)</td></tr>
+            <tr><th>棘上肌</th><td>→ 肩外側三角肌區與上臂外側</td></tr>
+            <tr><th>斜角肌</th><td>→ 胸前、上背、沿手臂到<strong>拇指/食指</strong>(似神經痛)</td></tr>
+            <tr><th>胸小肌</th><td>→ 肩前 + 沿手臂內側下行,壓迫可致<strong>手麻</strong></td></tr>
+          </table>`},
+          {h:"頭痛的肌肉地圖", html:`<div class="figure-wrap">
+            <svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="180" cy="95" rx="70" ry="85" fill="#1F1F22" stroke="#3a3a3e"/>
+              <circle cx="155" cy="80" r="6" fill="#6B665F"/>
+              <path d="M150 130 q30 18 60 0" fill="none" stroke="#6B665F" stroke-width="2"/>
+              <ellipse cx="120" cy="60" rx="22" ry="30" fill="rgba(196,90,77,.4)" stroke="#C45A4D"/>
+              <text x="120" y="64" fill="#F5F1E8" font-size="10" text-anchor="middle">太陽穴</text>
+              <ellipse cx="175" cy="35" rx="40" ry="16" fill="rgba(212,160,90,.35)" stroke="#D4A05A"/>
+              <text x="175" y="39" fill="#F5F1E8" font-size="10" text-anchor="middle">額頭(SCM)</text>
+              <ellipse cx="240" cy="120" rx="20" ry="26" fill="rgba(90,140,196,.35)" stroke="#5A8CC4"/>
+              <text x="240" y="124" fill="#F5F1E8" font-size="9" text-anchor="middle">後腦(枕下)</text>
+            </svg>
+            <div class="figure-cap">紅:上斜方→太陽穴｜黃:胸鎖乳突→額頭眼後｜藍:枕下肌群→後腦到眼</div>
+          </div>`},
+          {h:"臨床推理示範", html:`<div class="callout key"><div class="callout-title">★ 案例:右側太陽穴頭痛 + 看不出眼睛問題</div><ul><li>先想<strong>上斜方肌</strong>上段與<strong>胸鎖乳突肌</strong>。</li><li>觸診找緊繃帶與認痛反應,而非只揉太陽穴。</li><li>處理頸肩肌群後頭痛常明顯緩解——這就是「痛在頭、源在頸肩」。</li></ul></div>
+            <div class="callout warn"><div class="callout-title">⚠ 別忘了紅旗</div>突發劇烈頭痛、伴神經症狀、發燒頸僵硬,先排除醫療急症再談按摩。</div>`}
+        ],
+        quiz: [
+          {q:"最常造成『太陽穴緊張型頭痛』的肌肉激痛點是?", opts:["腓腸肌","上斜方肌","臀中肌","股四頭肌"], a:1, ex:"上斜方肌上段的激痛點沿頸側上行到太陽穴,是最常見的緊張型頭痛來源。"},
+          {q:"轉移痛投射到額頭、眼後、臉頰,易被誤認偏頭痛或眼睛問題的肌肉是?", opts:["胸鎖乳突肌","菱形肌","背闊肌","比目魚肌"], a:0, ex:"SCM 的轉移痛涵蓋額頭、眼後與臉頰,常被誤判為眼睛或偏頭痛問題。"},
+          {q:"客戶『手麻到拇指食指』伴胸前上背痛,肌肉性來源可考慮?", opts:["斜角肌/胸小肌","臀大肌","股二頭肌","脛前肌"], a:0, ex:"斜角肌與胸小肌的轉移痛/壓迫可造成沿手臂到拇食指的麻痛,類似神經症狀。"},
+          {q:"處理太陽穴頭痛的正確思路是?", opts:["只揉太陽穴","觸診頸肩(上斜方/SCM)找緊繃帶與認痛反應","立刻深壓眼球","按腳底"], a:1, ex:"痛在頭、源常在頸肩,應觸診上斜方與SCM找來源,而非只處理症狀點。"}
+        ]
+      },
+      {
+        id: "L5M3", title: "下半身轉移痛地圖", time: "16 分鐘",
+        summary: "假性坐骨神經痛、深層下背痛、足跟痛——下肢的『張冠李戴』。",
+        tags: ["轉移痛", "下半身"],
+        lessons: [
+          {h:"核心對照表", html:`<table class="dtable">
+            <tr><th>臀小肌</th><td>→ 沿<strong>腿外側或後側下行到小腿</strong>,<em>幾可亂真的「假性坐骨神經痛」</em></td></tr>
+            <tr><th>梨狀肌</th><td>→ 臀部深處 + 大腿後側;可真正壓迫坐骨神經</td></tr>
+            <tr><th>腰方肌 (QL)</th><td>→ <strong>髂嵴、薦髂關節、臀上部</strong>,深層下背痛</td></tr>
+            <tr><th>臀中肌</th><td>→ 沿<strong>髂嵴與下背</strong>,常被當「腰痛」</td></tr>
+            <tr><th>髂腰肌</th><td>→ 單側<strong>下背直行</strong>條狀痛 + 大腿前</td></tr>
+            <tr><th>腓腸肌</th><td>→ 足弓、足底</td></tr>
+            <tr><th>比目魚肌</th><td>→ <strong>足跟</strong>(常被當足底筋膜炎)</td></tr>
+            <tr><th>股四頭(股直肌)</th><td>→ 膝前、髕骨上方</td></tr>
+          </table>`},
+          {h:"假性 vs 真性坐骨神經痛", html:`<table class="dtable">
+            <tr><th>假性(肌肉)</th><td>臀小肌/梨狀肌激痛點轉移;<em>通常無真正麻木無力、無皮節對應、直腿抬高常陰性</em>;按壓肌肉可重現症狀。按摩反應好。</td></tr>
+            <tr><th>真性(神經根)</th><td>椎間盤/神經根壓迫;<strong>沿皮節分布、伴麻刺與肌力減退、直腿抬高陽性</strong>;需醫療評估。按摩僅輔助。</td></tr>
+          </table>
+            <div class="callout warn"><div class="callout-title">⚠ 分辨重點</div>有<strong>進行性無力、麻木、大小便異常、鞍區麻木</strong> → 立即轉介,勿自行處理。</div>`},
+          {h:"臨床推理示範", html:`<div class="callout key"><div class="callout-title">★ 案例:腿外側「電到」般痠痛,影像卻沒明顯椎間盤問題</div><ul><li>高度懷疑<strong>臀小肌/梨狀肌</strong>激痛點的轉移痛。</li><li>側臥定位臀深層肌群,找緊繃帶與認痛反應並重現症狀。</li><li>缺血性按壓 + 伸展 + 矯正久坐姿勢,常顯著改善。</li></ul></div>`}
+        ],
+        quiz: [
+          {q:"轉移痛沿腿外/後側下行、最像『假性坐骨神經痛』的肌肉是?", opts:["臀小肌","脛前肌","股直肌","腰方肌"], a:0, ex:"臀小肌激痛點的轉移痛幾可亂真坐骨神經痛,是經典的假性來源。"},
+          {q:"下列何者較支持『真性(神經根)坐骨神經痛』?", opts:["按壓臀肌可重現、無麻木","沿皮節麻刺+肌力減退+直腿抬高陽性","休息即完全不痛","只有局部壓痛"], a:1, ex:"真性神經根性痛沿皮節分布、伴麻刺與肌力減退、直腿抬高陽性,需醫療評估。"},
+          {q:"常被誤診為足底筋膜炎、實為小腿後肌轉移的足跟痛來源是?", opts:["比目魚肌","臀中肌","髂腰肌","菱形肌"], a:0, ex:"比目魚肌激痛點轉移痛可達足跟,常被當成足底筋膜炎。"},
+          {q:"出現進行性下肢無力、鞍區麻木與大小便異常時,正確處置是?", opts:["加強按摩","立即轉介就醫,勿自行處理","熱敷觀察一週","拉伸即可"], a:1, ex:"這些是馬尾症候群等急症的警訊,屬紅旗徵象,必須立即轉介。"}
+        ]
+      }
+    ]
+  },
+
+  /* ---------- LEVEL 6 ---------- */
+  {
+    id: "L6", badge: "第六階", title: "臨床整合與推理",
+    desc: "把前五階串起來:面對真實主訴,如何系統性找出『疼痛真正的來源』。",
+    modules: [
+      {
+        id: "L6M1", title: "評估流程與安全把關", time: "14 分鐘",
+        summary: "問診 → 觀察 → 動作測試 → 觸診 → 處理 → 再評估;以及何時不該按。",
+        tags: ["評估", "SOAP", "安全"],
+        lessons: [
+          {h:"系統化評估流程", html:`<table class="dtable">
+            <tr><th>1 問診</th><td>痛多久、怎麼開始、什麼動作加重/緩解、痛的性質(痠/刺/麻)、紅旗篩檢</td></tr>
+            <tr><th>2 觀察</th><td>姿勢(頭前傾/圓肩/骨盆傾)、左右對稱、動作品質</td></tr>
+            <tr><th>3 動作測試</th><td>主動 vs 被動 ROM、誘發測試,定位受限與疼痛動作</td></tr>
+            <tr><th>4 觸診</th><td>沿肌筋膜鏈與相關肌群找緊繃帶、激痛點、認痛反應</td></tr>
+            <tr><th>5 處理</th><td>缺血性按壓、長推、伸展,從來源而非只症狀點下手</td></tr>
+            <tr><th>6 再評估</th><td>重做動作測試比較變化,驗證假設,調整計畫</td></tr>
+          </table>`},
+          {h:"用『假設—驗證』思維", html:`<div class="callout key"><div class="callout-title">★ 像偵探一樣工作</div>每次處理前先提出假設(「我認為太陽穴頭痛來自上斜方」),處理後<strong>再評估</strong>(頭痛是否減輕、ROM 是否改善)。有改善 → 假設成立;沒改善 → 換假設(也許是 SCM 或枕下肌)。這就是找到「真正來源」的方法。</div>`},
+          {h:"安全把關清單", html:`<div class="callout warn"><div class="callout-title">⚠ 每次都要過一遍</div><ul><li>有沒有<strong>紅旗徵象</strong>?(夜間痛、體重驟降、發燒、進行性無力、鞍區麻木)</li><li>有沒有<strong>絕對禁忌</strong>?(急性發炎、血栓、感染、開放傷口、腫瘤區)</li><li>是否需要<strong>降強度/避開</strong>?(孕婦、抗凝血劑、骨鬆、靜脈曲張)</li><li>不確定 → <strong>轉介,不逞強</strong>。按摩師的專業也包含知道何時不該按。</li></ul></div>`}
+        ],
+        quiz: [
+          {q:"系統化評估中,『處理後重做動作測試比較變化』屬於哪一步?", opts:["問診","觀察","再評估","觸診"], a:2, ex:"再評估(re-assess)用來驗證處理假設、比較前後差異,是閉環的關鍵。"},
+          {q:"找到『真正疼痛來源』最核心的思維方式是?", opts:["憑經驗猜一次就好","假設—處理—再評估的驗證循環","只按客戶喊痛的點","越用力越有效"], a:1, ex:"像偵探般提出假設、處理、再評估,有改善則成立,否則換假設,逐步逼近來源。"},
+          {q:"遇到不確定是否安全的情況,專業按摩師應?", opts:["照按不誤","轉介就醫,不逞強","加大力道測試","請客戶簽免責"], a:1, ex:"知道何時不該按、適時轉介,是按摩師專業的一部分。"},
+          {q:"問診時,下列哪一項屬於必須主動篩檢的內容?", opts:["客戶的星座","紅旗徵象與加重/緩解因子","客戶的職稱","喜歡的精油"], a:1, ex:"問診須涵蓋疼痛史、加重/緩解因子與紅旗篩檢,確保安全與方向。"}
+        ]
+      },
+      {
+        id: "L6M2", title: "案例推理:慢性下背痛", time: "15 分鐘",
+        summary: "把骨骼、肌肉、筋膜、激痛點全部用上,拆解最常見的主訴。",
+        tags: ["案例", "下背痛"],
+        lessons: [
+          {h:"主訴", html:`<p>40 歲上班族,久坐,<strong>慢性下背緊痛</strong>三個月,早上僵硬、久坐後加重、走動稍緩;無下肢麻木無力、無大小便異常、無夜間痛(<em>紅旗篩檢通過</em>)。</p>`},
+          {h:"多重嫌疑犯", html:`<table class="dtable">
+            <tr><th>髂腰肌</th><td>久坐縮短 → 骨盆前傾、腰椎過度前凸,前側把腰往前拉(<strong>常被忽略</strong>)</td></tr>
+            <tr><th>腰方肌 QL</th><td>深層下背痛、轉移到髂嵴與薦髂</td></tr>
+            <tr><th>臀肌群</th><td>臀大無力、臀中無力使腰代償;臀小轉移痛似坐骨</td></tr>
+            <tr><th>豎脊肌</th><td>整片過勞緊繃(常是代償而非元兇)</td></tr>
+            <tr><th>膕旁肌</th><td>緊繃使骨盆後傾、沿淺背線牽動下背</td></tr>
+          </table>`},
+          {h:"推理與處理順序", html:`<div class="callout key"><div class="callout-title">★ 不要只按痛的下背</div><ol style="padding-left:18px;color:var(--text-secondary)"><li>觀察姿勢:骨盆是前傾(髂腰肌主嫌)還是後傾(膕旁肌主嫌)?</li><li>動作測試:後仰痛(關節/前側緊)?前彎痛(後側鏈緊)?</li><li>觸診沿淺背線(膕旁→豎脊)與前側髂腰肌、深層 QL、臀肌。</li><li>處理<strong>來源</strong>:常見是鬆解髂腰肌 + QL + 臀肌,而非死磕豎脊肌。</li><li>再評估 ROM 與疼痛,並給<em>居家伸展與起身活動</em>建議(久坐是病根)。</li></ol></div>`},
+          {h:"衛教(治本)", html:`<div class="callout tip"><div class="callout-title">根因處理</div>久坐是病根。建議每 30–45 分鐘起身、髖屈肌伸展、強化臀肌與核心。沒有改變生活型態,按摩只能短暫緩解。</div>`}
+        ],
+        quiz: [
+          {q:"久坐者慢性下背痛中,最常被忽略、會把腰椎往前拉的『前側嫌疑犯』是?", opts:["豎脊肌","髂腰肌","背闊肌","菱形肌"], a:1, ex:"髂腰肌久坐縮短造成骨盆前傾、腰椎過度前凸,是常被忽略的下背痛來源。"},
+          {q:"關於『豎脊肌整片緊繃』在此案例中的角色,較正確的理解是?", opts:["一定是元兇,只處理它即可","常是代償結果,需找上游來源","與下背痛無關","代表骨折"], a:1, ex:"豎脊肌緊繃常是對其他失衡的代償,死磕它效果有限,要找真正來源。"},
+          {q:"此慢性下背痛案例,治本的關鍵建議是?", opts:["每天加長按摩時間","改變久坐型態+髖屈肌伸展+強化臀肌核心","完全臥床休息","只吃止痛藥"], a:1, ex:"久坐是病根,改變生活型態並強化臀肌核心、伸展髖屈肌才能治本。"},
+          {q:"動作測試時『後仰(後伸)會痛』較指向?", opts:["後側鏈過緊","前側緊張/後側關節受壓","骨折","純心理因素"], a:1, ex:"後伸痛常與前側緊張(如髂腰肌)或後側小面關節受壓有關;前彎痛則偏後側鏈。"}
+        ]
+      },
+      {
+        id: "L6M3", title: "案例推理:頸肩痛與頭痛", time: "14 分鐘",
+        summary: "上交叉症候群的全貌:從姿勢到激痛點到轉移痛的一條龍。",
+        tags: ["案例", "頸肩"],
+        lessons: [
+          {h:"主訴", html:`<p>低頭族,<strong>頸肩僵硬</strong>合併<strong>右側太陽穴頭痛</strong>,午後加重,偶有肩胛內側「膏肓」痠。無手麻無力、無外傷、無發燒(<em>紅旗通過</em>)。</p>`},
+          {h:"上交叉症候群的結構", html:`<table class="dtable">
+            <tr><th>緊而短</th><td>上斜方、提肩胛、胸大/小肌、枕下肌群、SCM</td></tr>
+            <tr><th>弱而長</th><td>深層頸屈肌、下斜方、菱形肌</td></tr>
+            <tr><th>外觀</th><td>頭前傾、圓肩、駝背</td></tr>
+          </table>`},
+          {h:"症狀的來源拆解", html:`<div class="callout key"><div class="callout-title">★ 一個姿勢、三種症狀</div><ul><li><strong>太陽穴頭痛</strong> ← 上斜方上段(+SCM、枕下肌)轉移痛</li><li><strong>頸肩僵硬</strong> ← 上斜方/提肩胛過載</li><li><strong>膏肓痠</strong> ← 菱形肌被胸大肌拉長而過勞</li></ul>它們是同一個「頭前傾圓肩」姿勢的不同表現。</div>`},
+          {h:"處理策略", html:`<div class="callout tip"><div class="callout-title">鬆緊有別</div><ol style="padding-left:18px;color:var(--text-secondary)"><li>放鬆「緊而短」:上斜方、提肩胛、枕下、<strong>胸大/小肌</strong>(別漏前側!)。</li><li>SCM 輕柔處理(避開頸動脈)。</li><li>衛教「弱而長」的強化:收下巴(深頸屈肌)、肩胛後收下沉(下斜方/菱形)。</li><li>調整工作姿勢:螢幕抬高、定時起身。</li><li>再評估頭痛與頸部 ROM。</li></ol></div>
+            <div class="callout warn"><div class="callout-title">⚠ 別忘排除</div>突發雷擊般頭痛、伴神經學症狀或頸部僵硬發燒,先排除蜘蛛膜下腔出血/腦膜炎等急症。</div>`}
+        ],
+        quiz: [
+          {q:"上交叉症候群中,通常『緊而短』需要放鬆的肌群是?", opts:["下斜方與菱形肌","上斜方、提肩胛、胸大小肌、枕下肌","臀大肌","股四頭"], a:1, ex:"上交叉中緊而短的是上斜方、提肩胛、胸大/小肌、枕下肌群與SCM。"},
+          {q:"頭前傾圓肩造成『膏肓(肩胛內側)痠』的機轉是?", opts:["菱形肌被胸大肌拉長而過勞","菱形肌太強","與姿勢無關","骨刺"], a:0, ex:"圓肩使胸大肌縮短、菱形肌被拉長過勞,故出現肩胛內側痠痛,須兼顧前側放鬆。"},
+          {q:"處理此頸肩+頭痛案例時,初學者最常漏掉的部位是?", opts:["上斜方","前側胸大/小肌","後頸","肩胛"], a:1, ex:"前側胸大/小肌是圓肩的牽制者,常被忽略;只鬆後側效果有限。"},
+          {q:"針對『弱而長』肌群的正確建議是?", opts:["持續放鬆它們","強化它們(收下巴、肩胛後收下沉)","完全不管","加強伸展直到無力"], a:1, ex:"弱而長的深頸屈肌、下斜方、菱形肌需要強化而非一味放鬆,以重建平衡。"}
+        ]
+      }
+    ]
+  }
+];
+
+/* ============================================================
+   進度狀態 (localStorage)
+   ============================================================ */
+const STORE_KEY = "meridian_anatomy_progress_v1";
+let state = loadState();
+
+function loadState(){
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {completed:{}, free:false, last:null}; }
+  catch(e){ return {completed:{}, free:false, last:null}; }
+}
+function saveState(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+/* 扁平模組順序,用於解鎖判斷 */
+const FLAT = [];
+CURRICULUM.forEach(l => l.modules.forEach(m => FLAT.push({...m, levelId:l.id, levelTitle:l.title, badge:l.badge})));
+function modIndex(id){ return FLAT.findIndex(m=>m.id===id); }
+function isUnlocked(id){
+  if (state.free) return true;
+  const i = modIndex(id);
+  if (i<=0) return true;
+  return !!state.completed[FLAT[i-1].id];
+}
+function totalModules(){ return FLAT.length; }
+function completedCount(){ return Object.keys(state.completed).filter(k=>state.completed[k]).length; }
+
+/* ============================================================
+   渲染
+   ============================================================ */
+const content = document.getElementById('content');
+
+function updateProgressRing(){
+  const total = totalModules(), done = completedCount();
+  const pct = total ? Math.round(done/total*100) : 0;
+  const C = 2*Math.PI*24;
+  document.getElementById('ringFill').style.strokeDashoffset = C*(1-pct/100);
+  document.getElementById('ringLabel').textContent = pct+'%';
+  document.getElementById('pmTop').textContent = pct===0 ? '開始你的學習' : (pct===100 ? '全部完成 🎉' : '學習進行中');
+  document.getElementById('pmBot').textContent = `完成 ${done} / ${total} 單元`;
+  document.getElementById('freeSwitch').classList.toggle('on', !!state.free);
+}
+
+function renderNav(activeId){
+  const nav = document.getElementById('navTree');
+  nav.innerHTML = CURRICULUM.map((lv, li) => {
+    const activeInLevel = lv.modules.some(m=>m.id===activeId);
+    const doneInLevel = lv.modules.filter(m=>state.completed[m.id]).length;
+    const mods = lv.modules.map(m => {
+      const unlocked = isUnlocked(m.id);
+      const done = !!state.completed[m.id];
+      let icon, cls='';
+      if (done){ icon='<span class="dot-done">✓</span>'; }
+      else if (!unlocked){ icon='<span class="dot-lock">🔒</span>'; cls='locked'; }
+      else { icon='<span class="dot-avail">●</span>'; }
+      const active = m.id===activeId ? ' active':'';
+      const onclick = unlocked ? `go('module','${m.id}')` : `lockedMsg('${m.id}')`;
+      return `<div class="nav-mod${active} ${cls}" onclick="${onclick}"><span class="nav-mod-status">${icon}</span><span>${m.title}</span></div>`;
+    }).join('');
+    return `<div class="nav-level${activeInLevel?' open':''}" id="navlv-${lv.id}">
+      <div class="nav-level-head" onclick="toggleLevel('${lv.id}')">
+        <span class="nlh-num">${li+1}</span>
+        <span class="nlh-title">${lv.title}</span>
+        <span class="nlh-count">${doneInLevel}/${lv.modules.length}</span>
+        <span class="nlh-chev">›</span>
+      </div>
+      <div class="nav-modules">${mods}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleLevel(id){ document.getElementById('navlv-'+id)?.classList.toggle('open'); }
+function lockedMsg(id){
+  const i = modIndex(id);
+  const prev = FLAT[i-1];
+  alert(`此單元尚未解鎖。\n請先完成上一單元「${prev?prev.title:''}」的測驗(達 80 分),\n或在左下角開啟「自由瀏覽」。`);
+}
+
+/* ---------- Home ---------- */
+function renderHome(){
+  closeSidebar();
+  const total = totalModules(), done = completedCount();
+  const pct = total?Math.round(done/total*100):0;
+  // 找「繼續學習」的下一個單元
+  let next = FLAT.find(m=>!state.completed[m.id] && isUnlocked(m.id)) || FLAT[0];
+  const tiles = CURRICULUM.map((lv,i)=>{
+    const dCnt = lv.modules.filter(m=>state.completed[m.id]).length;
+    const p = Math.round(dCnt/lv.modules.length*100);
+    return `<div class="level-tile" onclick="go('level','${lv.id}')">
+      <div class="lt-num">${i+1}</div>
+      <div class="lt-badge">${lv.badge}</div>
+      <div class="lt-title">${lv.title}</div>
+      <div class="lt-desc">${lv.desc}</div>
+      <div class="lt-bar"><i style="width:${p}%"></i></div>
+      <div class="lt-foot"><span>${lv.modules.length} 單元</span><span>${p}%</span></div>
+    </div>`;
+  }).join('');
+  content.innerHTML = `
+    <div class="hero">
+      <div class="hero-eyebrow">為運動按摩學習者打造</div>
+      <h1>讀懂身體,<br>找到疼痛<span class="em">真正的來源</span></h1>
+      <p>從解剖方位、肌肉系統、經絡穴位,到激痛點與轉移痛推理——六階漸進課程,帶你建立分辨「痛的位置」與「問題來源」的扎實基礎。</p>
+      <div class="hero-actions">
+        <button class="btn" onclick="go('module','${next.id}')">${done===0?'開始第一課':'繼續學習 · '+next.title}</button>
+        <button class="btn-ghost btn" onclick="document.getElementById('levels').scrollIntoView({behavior:'smooth'})">瀏覽全部課程</button>
+      </div>
+    </div>
+    <div id="levels">
+      <div class="section-label">課程地圖 · 進度 ${pct}%</div>
+      <div class="level-grid">${tiles}</div>
+    </div>
+    <div class="disclaimer"><strong>學習用途聲明:</strong>本 App 為運動按摩之解剖與經絡基礎<strong>教育學習工具</strong>,內容為一般性知識整理,<strong>不構成醫療診斷或治療建議</strong>。實際操作請接受合格訓練並遵循執業規範;遇紅旗徵象或不確定情況,務必轉介合格醫療人員。</div>
+  `;
+  state.last = null; saveState();
+  updateProgressRing(); renderNav(null);
+}
+
+/* ---------- Level overview ---------- */
+function renderLevel(levelId){
+  closeSidebar();
+  const lv = CURRICULUM.find(l=>l.id===levelId);
+  const cards = lv.modules.map(m=>{
+    const done=!!state.completed[m.id], unlocked=isUnlocked(m.id);
+    const score = state.completed[m.id];
+    const status = done?`<span style="color:var(--success)">✓ 已完成 ${score}分</span>`:(unlocked?'<span style="color:var(--accent)">● 可學習</span>':'<span style="color:var(--text-tertiary)">🔒 未解鎖</span>');
+    return `<div class="level-tile" onclick="${unlocked?`go('module','${m.id}')`:`lockedMsg('${m.id}')`}" style="cursor:${unlocked?'pointer':'not-allowed'};opacity:${unlocked?1:.65}">
+      <div class="lt-title" style="font-size:17px">${m.title}</div>
+      <div class="lt-desc">${m.summary}</div>
+      <div class="lt-foot"><span>${m.time}</span>${status}</div>
+    </div>`;
+  }).join('');
+  content.innerHTML = `
+    <div class="crumb"><span onclick="go('home')">首頁</span> › ${lv.title}</div>
+    <div class="mod-head"><h1>${lv.badge} · ${lv.title}</h1><p>${lv.desc}</p></div>
+    <div class="level-grid">${cards}</div>
+  `;
+  updateProgressRing(); renderNav(null);
+  window.scrollTo(0,0);
+}
+
+/* ---------- Module ---------- */
+let quizSubmitted = false;
+function renderModule(modId){
+  closeSidebar();
+  const m = FLAT.find(x=>x.id===modId);
+  if (!m){ renderHome(); return; }
+  if (!isUnlocked(modId)){ lockedMsg(modId); return; }
+  quizSubmitted = false;
+  const lessons = m.lessons.map(ls=>`<div class="lesson"><h2>${ls.h}</h2>${ls.html}</div>`).join('');
+  const tags = m.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  const quizHtml = m.quiz.map((q,qi)=>{
+    const opts = q.opts.map((o,oi)=>`<div class="opt" data-q="${qi}" data-o="${oi}" onclick="selectOpt(${qi},${oi})"><span class="opt-mark">${String.fromCharCode(65+oi)}</span><span>${o}</span></div>`).join('');
+    return `<div class="q" data-qi="${qi}">
+      <div class="q-text"><span class="qn">Q${qi+1}</span>${q.q}</div>
+      ${opts}
+      <div class="q-explain" id="ex-${qi}"><b>解析:</b>${q.ex}</div>
+    </div>`;
+  }).join('');
+  const done = !!state.completed[modId];
+  content.innerHTML = `
+    <div class="crumb"><span onclick="go('home')">首頁</span> › <span onclick="go('level','${m.levelId}')">${m.levelTitle}</span> › ${m.title}</div>
+    <div class="mod-head">
+      <h1>${m.title}</h1>
+      <p>${m.summary}</p>
+      <div class="mod-tags">${tags}<span class="tag">⏱ ${m.time}</span>${done?'<span class="tag" style="border-color:var(--success);color:var(--success)">✓ 已完成 '+state.completed[modId]+'分</span>':''}</div>
+    </div>
+    ${lessons}
+    <div class="quiz">
+      <div class="quiz-head"><h2>自我測驗</h2></div>
+      <p class="quiz-intro">完成下列 ${m.quiz.length} 題並達 <strong>80 分</strong>即可完成本單元、解鎖下一課。作答後會顯示解析。</p>
+      <div id="quizBody">${quizHtml}</div>
+      <div class="quiz-result" id="quizResult">
+        <div class="qr-score" id="qrScore">0</div>
+        <div class="qr-msg" id="qrMsg"></div>
+      </div>
+      <div class="mod-foot">
+        <button class="btn-ghost btn" onclick="go('level','${m.levelId}')">← 返回課程</button>
+        <button class="btn" id="quizActionBtn" onclick="submitQuiz('${modId}')">送出測驗</button>
+      </div>
+    </div>
+  `;
+  state.last = modId; saveState();
+  selected = {};
+  updateProgressRing(); renderNav(modId);
+  window.scrollTo(0,0);
+}
+
+let selected = {};
+function selectOpt(qi, oi){
+  if (quizSubmitted) return;
+  selected[qi] = oi;
+  document.querySelectorAll(`.opt[data-q="${qi}"]`).forEach(el=>{
+    el.classList.toggle('sel', +el.dataset.o===oi);
+  });
+}
+
+function submitQuiz(modId){
+  const m = FLAT.find(x=>x.id===modId);
+  if (!quizSubmitted){
+    // 檢查全部作答
+    if (Object.keys(selected).length < m.quiz.length){
+      const missing = m.quiz.length - Object.keys(selected).length;
+      if(!confirm(`還有 ${missing} 題未作答,確定要送出嗎?`)) return;
+    }
+    let correct = 0;
+    m.quiz.forEach((q,qi)=>{
+      const pick = selected[qi];
+      document.querySelectorAll(`.opt[data-q="${qi}"]`).forEach(el=>{
+        const oi = +el.dataset.o;
+        el.classList.remove('sel');
+        if (oi===q.a) el.classList.add('correct');
+        else if (oi===pick) el.classList.add('wrong');
+        el.style.cursor='default';
+      });
+      document.getElementById('ex-'+qi).classList.add('show');
+      if (pick===q.a) correct++;
+    });
+    const score = Math.round(correct/m.quiz.length*100);
+    const pass = score>=80;
+    // 紀錄(取最佳分數)
+    if (pass){
+      const prev = state.completed[modId]||0;
+      state.completed[modId] = Math.max(prev, score);
+      saveState();
+    }
+    const rb = document.getElementById('quizResult');
+    rb.classList.add('show');
+    document.getElementById('qrScore').textContent = score;
+    document.getElementById('qrScore').style.color = pass?'var(--success)':'var(--danger)';
+    const i = modIndex(modId), nextMod = FLAT[i+1];
+    document.getElementById('qrMsg').innerHTML = pass
+      ? `太好了,通過!${nextMod?'已解鎖下一單元。':'你完成了最後一課 🎉'}`
+      : `答對 ${correct}/${m.quiz.length} 題,差一點。看完解析後可重新作答(需達 80 分)。`;
+    const btn = document.getElementById('quizActionBtn');
+    if (pass && nextMod){
+      btn.textContent = '下一單元 →';
+      btn.onclick = ()=>go('module', nextMod.id);
+    } else if (pass && !nextMod){
+      btn.textContent = '回到首頁';
+      btn.onclick = ()=>go('home');
+    } else {
+      btn.textContent = '重新作答';
+      btn.onclick = ()=>renderModule(modId);
+    }
+    quizSubmitted = true;
+    updateProgressRing(); renderNav(modId);
+    rb.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+
+/* ---------- Search ---------- */
+function onSearch(kw){
+  kw = kw.trim();
+  if (!kw){ if(state.last===null && currentView==='search') go('home'); return; }
+  currentView='search';
+  const low = kw.toLowerCase();
+  const results = [];
+  FLAT.forEach(m=>{
+    let hay = (m.title+' '+m.summary+' '+m.tags.join(' ')+' '+m.lessons.map(l=>l.h+' '+l.html).join(' ')).replace(/<[^>]+>/g,'');
+    if (hay.toLowerCase().includes(low)){
+      // 取一段含關鍵字的片段
+      const idx = hay.toLowerCase().indexOf(low);
+      let snip = hay.substring(Math.max(0,idx-30), idx+50).replace(/\s+/g,' ');
+      results.push({m, snip});
+    }
+  });
+  content.innerHTML = `
+    <div class="crumb"><span onclick="go('home')">首頁</span> › 搜尋「${kw}」</div>
+    <div class="mod-head"><h1>搜尋結果</h1><p>找到 ${results.length} 個相關單元</p></div>
+    ${results.length? results.map(r=>`
+      <div class="sr-item" onclick="${isUnlocked(r.m.id)?`go('module','${r.m.id}')`:`lockedMsg('${r.m.id}')`}">
+        <div class="sr-crumb">${r.m.badge} · ${r.m.levelTitle} ${isUnlocked(r.m.id)?'':'🔒'}</div>
+        <div class="sr-title">${r.m.title}</div>
+        <div class="sr-snip">…${r.snip}…</div>
+      </div>`).join('')
+    : '<div class="empty">找不到相關內容,試試「斜方肌」「激痛點」「委中」「下背痛」等關鍵字。</div>'}
+  `;
+  window.scrollTo(0,0);
+}
+
+/* ---------- Router ---------- */
+let currentView = 'home';
+function go(view, id){
+  currentView = view;
+  document.getElementById('searchInput').value='';
+  if (view==='home') renderHome();
+  else if (view==='level') renderLevel(id);
+  else if (view==='module') renderModule(id);
+}
+
+function toggleFree(){
+  state.free = !state.free; saveState();
+  updateProgressRing();
+  // 重新渲染目前畫面
+  if (currentView==='home') renderHome();
+  else if (currentView==='module' && state.last) renderModule(state.last);
+  else renderHome();
+}
+function resetProgress(){
+  if (confirm('確定要清除所有學習進度嗎?此動作無法復原。')){
+    state = {completed:{}, free:false, last:null}; saveState();
+    go('home');
+  }
+}
+
+/* ---------- Mobile sidebar ---------- */
+function openSidebar(){ document.getElementById('sidebar').classList.add('open'); document.getElementById('scrim').classList.add('show'); }
+function closeSidebar(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('scrim').classList.remove('show'); }
+
+/* ---------- Init ---------- */
+updateProgressRing();
+renderNav(null);
+renderHome();
+</script>
+</body>
+</html>
