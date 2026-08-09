@@ -1,0 +1,69 @@
+# 範例客戶設定檔 —— 接新案子時複製這一份改
+# 用 `python3 run.py init` 可以互動式產生，不必手寫。
+
+name: 範例餐廳
+url: https://example.com
+industry: restaurant          # restaurant / generic，或你自己新增的產業檔名
+location: 台北市中山區          # 主要服務地區；留空則不做在地加權
+
+# 種子關鍵字：3–5 個就好，系統會自動擴展成上百個長尾字
+seed_keywords:
+  - 鐵板燒
+  - 無菜單料理
+
+# 競品網址：用來挖「他們做了什麼、我還沒做」的空隙
+competitors: []
+
+# 爬取範圍
+max_pages: 40
+max_depth: 3
+competitor_pages: 8
+delay: 1.5                    # 每次請求間隔秒數，別調太低
+keyword_limit: 150
+cluster_limit: 12
+expansion_depth: 2
+
+# ---------------------------------------------------------------
+# entity：這一區直接決定 schema 與 llms.txt 的品質，請務必補齊。
+# 空著的欄位不會出現在產出檔案裡，不會壞掉，但會少一分競爭力。
+# ---------------------------------------------------------------
+entity:
+  name: 範例餐廳
+  url: https://example.com
+  schema_type: Restaurant
+  description: 位於台北市中山區的無菜單鐵板燒，主打當日直送海鮮與乾式熟成牛，僅接受預約。
+  logo: https://example.com/logo.png
+  phone: "+886-2-1234-5678"
+  email: hello@example.com
+  price_range: "$$$"
+  cuisine: 鐵板燒
+  menu_url: https://example.com/menu
+  booking_url: https://example.com/booking
+  language: zh-Hant-TW
+  allow_ai_crawlers: true
+
+  address:
+    street: 中山北路二段 100 號
+    city: 台北市
+    region: 中山區
+    postal_code: "104"
+    country: TW
+
+  geo:
+    lat: 25.0625
+    lng: 121.5230
+
+  opening_hours:
+    - days: [Tuesday, Wednesday, Thursday, Friday]
+      opens: "11:30"
+      closes: "14:30"
+    - days: [Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
+      opens: "17:30"
+      closes: "21:30"
+
+  social:
+    - https://www.facebook.com/example
+    - https://www.instagram.com/example
+
+  # 留空的話系統會依店家資料自動生成六組起手式 FAQ
+  faq: []

@@ -1,0 +1,12 @@
+# 客戶分析結果與快取 —— 不進版控
+# 這些會包含客戶的商業資訊，而且每次執行都會重新產生
+seo-geo-system/output/*
+!seo-geo-system/output/.gitkeep
+
+# 客戶設定檔含電話、地址等資訊，只保留範例
+seo-geo-system/clients/*
+!seo-geo-system/clients/example.yaml
+
+__pycache__/
+*.py[cod]
+.DS_Store

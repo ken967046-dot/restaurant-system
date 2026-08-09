@@ -1,0 +1,47 @@
+# 通用產業規則
+# 接到不熟的產業時的預設值。跑完第一輪後，把該產業的專屬詞彙補進來，
+# 另存成 <產業名>.yaml，你的系統就多支援一個產業。
+
+industry_name: 通用
+
+thin_content_threshold: 300
+required_schema:
+  - Organization
+  - WebSite
+  - FAQPage
+  - BreadcrumbList
+
+entity_defaults:
+  schema_type: Organization
+
+extra_modifiers:
+  - 推薦
+  - 評價
+  - 價格
+  - 費用
+  - 比較
+  - 怎麼選
+  - 流程
+  - 注意事項
+  - 案例
+
+high_value_intents:
+  - 報價
+  - 諮詢
+  - 預約
+  - 試用
+  - 購買
+
+local_seo_critical: false
+local_checklist:
+  - 若有實體據點，建立並驗證 Google 商家檔案
+  - NAP 資訊在所有通路一致
+
+must_answer_questions:
+  - 你們提供什麼服務
+  - 適合哪些人
+  - 價格或收費方式
+  - 服務流程與時程
+  - 和其他選擇有什麼不同
+  - 有哪些實際案例或成果
+  - 怎麼開始合作
